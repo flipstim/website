@@ -1,9 +1,9 @@
 # website
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/SimStim/website/blob/main/LICENSE)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/SimStim/website/badge)](https://scorecard.dev/viewer/?uri=github.com/SimStim/website)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/flipstim/website/blob/main/LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/flipstim/website/badge)](https://scorecard.dev/viewer/?uri=github.com/flipstim/website)
 
-Simstim website.
+Flipstim website.
 
 ## Features
 
