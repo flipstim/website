@@ -22,6 +22,14 @@ build/
 *.dylib
 *.exe
 
+# Environment files
+.env
+.env.local
+.dev.vars
+
+# Cloudflare
+.wrangler/
+
 # Hook tool caches
 .rumdl_cache/
 .ryl_cache/

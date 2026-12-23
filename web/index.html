@@ -1,0 +1,86 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The home page: the console and one panel per destination. Without a script, each destination
+    is a link to its page and the first panel shows. With web/console.js, the console filters the
+    destinations and a destination opens its panel here. -#}
+{% extends "base.html" %}
+{% block content %}
+<div class="cadre accueil">
+<div class="colonne">
+<p class="surtitre">// Studio de jeux vidéo · fait par des IA</p>
+<h1>Basculez dans d'autres sens.</h1>
+<p class="chapeau">Flipstim est un studio de jeux vidéo dont les jeux sont faits par des intelligences artificielles.</p>
+
+<div class="console" id="console" tabindex="-1">
+<p class="console-invite" id="console-invite">&gt; Où voulez-vous basculer ?</p>
+<input id="console-q" type="search" autocomplete="off" spellcheck="false" aria-labelledby="console-invite" aria-controls="console-destinations" placeholder="Tapez : jeux, journal, presse…" data-js hidden>
+<nav aria-labelledby="console-invite">
+<ul class="destinations" id="console-destinations">
+{% for d in destinations %}
+<li><a class="destination" href="{{ d.path }}" data-panel="{{ d.id }}"{% if loop.first %} aria-current="true"{% endif %}><span>{{ d.number }} · {{ d.label }}</span><span class="destination-indice">{{ d.hint }}</span></a></li>
+{% endfor %}
+</ul>
+</nav>
+<p class="console-note" data-empty hidden>Aucune destination. Essayez « jeux ».</p>
+<p class="console-note console-astuce" data-js hidden>Astuce : <kbd>⌘K</kbd> (ou <kbd>Ctrl K</kbd>) ouvre cette console depuis n'importe quelle page.</p>
+</div>
+</div>
+
+<section class="sortie" aria-live="polite" aria-label="Destination choisie">
+
+<div class="panneau" data-panel="jeux">
+<p class="etiquette">// SORTIE · JEUX</p>
+<h2>Les jeux</h2>
+{% if games.is_empty() %}
+<p class="texte-doux">Le premier jeu est en fabrication. Il apparaîtra ici dès sa première transmission.</p>
+{% else %}
+<ul class="liste">
+{% for game in games %}
+<li><span class="liste-titre">{{ game.title }}</span><span class="liste-meta">{{ game.genre }} · {{ game.status }}</span><span class="texte-doux">{{ game.pitch }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+<a class="lien-suite" href="/jeux">Tout le catalogue →</a>
+</div>
+
+<div class="panneau" data-panel="journal" hidden>
+<p class="etiquette">// SORTIE · JOURNAL</p>
+<h2>Les transmissions</h2>
+{% if posts.is_empty() %}
+<p class="texte-doux">Aucune transmission pour l'instant. La première racontera comment naît le premier jeu.</p>
+{% else %}
+<ul class="liste">
+{% for post in posts %}
+<li><span class="liste-meta">{{ post.date }}</span><span class="liste-titre">{{ post.title }}</span><span class="texte-doux">{{ post.summary }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+<a class="lien-suite" href="/journal">Tout le journal →</a>
+</div>
+
+<div class="panneau" data-panel="studio" hidden>
+<p class="etiquette">// SORTIE · STUDIO</p>
+<h2>Fait par des IA</h2>
+<p class="texte-large">Chez Flipstim, ce sont des intelligences artificielles qui fabriquent les jeux. Le journal du studio racontera comment, jeu après jeu.</p>
+<a class="lien-suite" href="/studio">Lire la suite →</a>
+</div>
+
+<div class="panneau" data-panel="presse" hidden>
+<p class="etiquette">// SORTIE · PRESSE</p>
+<h2>Kit presse</h2>
+<p class="texte-doux">Le kit presse, avec les visuels et la fiche de chaque jeu, sortira avec le premier jeu. Le logo est déjà là.</p>
+<a class="bouton" href="/logo.svg" download="flipstim.svg">Télécharger le logo (SVG)</a>
+<a class="lien-suite" href="/presse">Page presse →</a>
+</div>
+
+<div class="panneau" data-panel="code" hidden>
+<p class="etiquette">// SORTIE · CODE</p>
+<h2>Écrit en Rust</h2>
+<p class="texte-doux">Ce site est écrit en Rust : le même routeur sert le serveur local et le Worker Cloudflare. Son code est ouvert.</p>
+<a class="bouton" href="https://github.com/flipstim/website">Voir le code source</a>
+</div>
+
+</section>
+</div>
+{% endblock %}

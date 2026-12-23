@@ -1,0 +1,22 @@
+// Cloudflare Worker of Flipstim: the axum router of src/lib.rs, compiled to WebAssembly.
+// This file stays at the root of the repository, where `npx wrangler` runs, locally and on Workers
+// Builds: the paths below are relative to it.
+{
+	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+	"name": "flipstim",
+	// worker-build writes the JavaScript shim and the Wasm module to build/.
+	"main": "build/index.js",
+	"compatibility_date": "2026-12-01",
+	"build": {
+		// The script installs the Rust toolchain when the build machine has none (Workers Builds).
+		"command": "./hack/worker-build.sh",
+		// `wrangler dev` builds again when a file of these directories changes.
+		"watch_dir": ["src", "web", "assets"]
+	},
+	"observability": {
+		"enabled": true
+	},
+	// `npx wrangler preview`, the deploy command of a branch build, refuses to run without this
+	// block. It can stay empty: a Preview takes its settings from the top level.
+	"previews": {}
+}

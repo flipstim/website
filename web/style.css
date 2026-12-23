@@ -1,0 +1,112 @@
+/* SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+   SPDX-License-Identifier: Apache-2.0 */
+
+/* Flipstim : thème « Matrice ». Toutes les couleurs passent par les variables de :root. Le texte
+   sur --fond et sur --surface dépasse 4,5:1 de contraste, --pale compris. */
+
+/* Polices servies par le site (assets/fonts/, licence OFL) : jeu de caractères latin. */
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/chakra-petch-v13-latin-400.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/chakra-petch-v13-latin-600.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/chakra-petch-v13-latin-700.woff2) format('woff2')}
+/* Un fichier variable : une déclaration pour les graisses 400 à 500. */
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/jetbrains-mono-v24-latin.woff2) format('woff2')}
+
+:root{
+  color-scheme:dark;
+  --fond:#04070F;
+  --surface:#08101D;
+  --surface-2:#0D1A2E;
+  --texte:#DDF3FF;
+  --doux:#A9C7D8;
+  --pale:#7FA0B5;
+  --accent:#3DE7FF;
+  --accent-clair:#B9F6FF;
+  --bord:rgba(61,231,255,.2);
+  --bord-fort:rgba(61,231,255,.28);
+  --bord-vif:rgba(61,231,255,.4);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+
+html{background:var(--fond)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--fond);color:var(--texte);font-family:'Chakra Petch',system-ui,sans-serif;font-size:18px;line-height:1.55}
+main{flex:1}
+a{color:var(--accent)}
+a:hover{color:var(--accent-clair)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+kbd{font-family:var(--mono);font-size:.85em;padding:1px 6px;border:1px solid var(--bord-vif);color:var(--texte)}
+h1{margin:0;text-wrap:balance;font-size:clamp(40px,4.4vw,64px);line-height:1;font-weight:600}
+h2{margin:0;font-size:40px;line-height:1;font-weight:600}
+
+/* Lien d'évitement : hors de l'écran tant qu'il n'a pas le focus. */
+.evitement{position:absolute;left:-9999px;top:16px;padding:8px 12px;background:var(--fond);z-index:1}
+.evitement:focus{left:16px}
+
+.cadre{max-width:1200px;margin:0 auto;padding-inline:24px}
+
+/* Bandeau */
+.bandeau{border-bottom:1px solid var(--bord)}
+.bandeau-ligne{padding-block:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px}
+.logo{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--texte);text-decoration:none;font-weight:700;font-size:22px;letter-spacing:.28em}
+.logo:hover{color:var(--texte)}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--doux);text-decoration:none}
+.nav a:hover{color:var(--texte)}
+.nav a[aria-current=page]{color:var(--texte);box-shadow:inset 0 -2px var(--accent)}
+
+/* Textes communs */
+.surtitre{margin:0;text-wrap:balance;font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.chapeau{margin:0;font-size:20px;color:var(--doux)}
+.texte-doux{margin:0;color:var(--doux)}
+.texte-large{margin:0;font-size:22px;line-height:1.45}
+.etiquette{margin:0;font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--accent)}
+.lien-suite{padding:10px 0;font-family:var(--mono);font-size:14px;text-transform:uppercase}
+.bouton{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1px solid var(--accent);color:var(--texte);text-decoration:none;font-family:var(--mono);font-size:14px;text-transform:uppercase}
+.bouton:hover{background:var(--accent);color:var(--fond)}
+
+/* Accueil : la console à gauche, la sortie à droite. */
+.accueil{padding-block:80px 64px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:48px}
+.colonne{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.console{scroll-margin-top:24px;padding:20px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--bord-vif);background:var(--surface)}
+/* The box takes the focus only to hand it to the field (web/console.js): no outline. */
+.console:focus{outline:none}
+.console-invite{margin:0;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
+.console input{width:100%;min-height:52px;padding:0 16px;background:var(--fond);border:1px solid var(--accent);border-radius:0;color:var(--texte);font-family:var(--mono);font-size:16px}
+.console input::placeholder{color:var(--pale)}
+.destinations{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.destination{min-height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--bord-fort);background:var(--fond);color:var(--texte);text-decoration:none;font-family:var(--mono);font-size:15px}
+.destination:hover{border-color:var(--accent);color:var(--texte)}
+.destination-indice{font-size:12px;color:var(--doux);text-align:right}
+.destination[aria-current=true]{background:var(--accent);border-color:var(--accent);color:var(--fond)}
+.destination[aria-current=true] .destination-indice{color:var(--fond)}
+.console-note{margin:0;font-family:var(--mono);font-size:14px;color:var(--doux)}
+.console-astuce{font-size:12px}
+.sortie{flex:2 1 560px;min-width:0;min-height:560px;padding:32px;border:1px solid var(--bord-fort);background:var(--surface)}
+.panneau{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+
+/* Pages */
+.page{padding-block:80px 64px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.page .chapeau,.page .texte-doux{max-width:760px}
+
+/* Listes : jeux et transmissions. */
+.liste{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column}
+.liste li{padding-block:16px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--bord)}
+.liste-titre{font-size:24px;font-weight:600}
+.liste-meta{font-family:var(--mono);font-size:14px;color:var(--doux)}
+
+/* Le sol en perspective, sous le contenu. */
+.sol{position:relative;height:200px;overflow:hidden}
+.sol::before{content:'';position:absolute;left:-50%;right:-50%;bottom:-20px;height:260px;background-image:linear-gradient(rgba(61,231,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(61,231,255,.3) 1px,transparent 1px);background-size:72px 72px;transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+
+/* Pied */
+.pied{border-top:1px solid var(--bord)}
+.pied-ligne{padding-block:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;font-family:var(--mono);font-size:14px;color:var(--doux)}
+
+@media (max-width:640px){
+  .accueil,.page{padding-block:48px 40px}
+  .sortie{min-height:0;padding:20px}
+  h2{font-size:32px}
+  .sol{height:120px}
+}

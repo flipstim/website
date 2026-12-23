@@ -1,0 +1,22 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The journal of the studio: its transmissions, the most recent first. -#}
+{% extends "base.html" %}
+{% block title %}Journal · Flipstim{% endblock %}
+{% block description %}Les transmissions de Flipstim : comment le studio fabrique ses jeux.{% endblock %}
+{% block content %}
+<div class="cadre page">
+<p class="surtitre">// SORTIE · JOURNAL</p>
+<h1>Les transmissions</h1>
+{% if posts.is_empty() %}
+<p class="chapeau">Aucune transmission pour l'instant. La première racontera comment naît le premier jeu.</p>
+{% else %}
+<ul class="liste">
+{% for post in posts %}
+<li><span class="liste-meta">{{ post.date }}</span><span class="liste-titre">{{ post.title }}</span><span class="texte-doux">{{ post.summary }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+</div>
+{% endblock %}

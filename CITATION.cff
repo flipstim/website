@@ -9,10 +9,10 @@ authors:
     family-names: Lamirault
     email: nicolas.lamirault@gmail.com
 abstract: >-
-  Simstim website
+  Flipstim website
 keywords:
-  - simstim
+  - flipstim
   - website
 license: Apache-2.0
-repository-code: https://github.com/SimStim/website
-url: https://github.com/SimStim/website
+repository-code: https://github.com/flipstim/website
+url: https://github.com/flipstim/website
