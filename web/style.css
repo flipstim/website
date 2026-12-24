@@ -171,6 +171,9 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .jeux li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;counter-increment:jeu}
 .jeux li::before{content:counter(jeu,decimal-leading-zero);content:counter(jeu,decimal-leading-zero) / "";font-family:var(--mono);font-size:13px;color:var(--pale)}
 .jeux .liste-meta,.jeux .texte-doux{grid-column:2/-1}
+/* Le titre d'un jeu jouable mène à son site : souligné de l'accent, rouge au survol. */
+.jeux a.liste-titre{justify-self:start;color:var(--texte);text-decoration-line:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
+.jeux a.liste-titre:hover{color:var(--accent)}
 .statut{justify-self:start;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
 .statut::before{content:"○ ";content:"○ " / "";color:var(--accent)}
 .jeu-jouable .statut{padding:6px 14px;background:var(--texte);color:#0A0B0D;font-weight:500;clip-path:var(--entaille-s)}

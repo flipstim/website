@@ -97,8 +97,12 @@ pub(crate) enum Stage {
                   be in the works"
     )]
     InTheWorks,
-    /// It can be played, at `version` (`0.1.0`).
-    Playable { version: &'static str },
+    /// It can be played, at `version` (`0.1.0`), on its own site at `url`
+    /// (`https://last-cabin.flipstim.xyz/`).
+    Playable {
+        version: &'static str,
+        url: &'static str,
+    },
 }
 
 /// A game of the studio.
@@ -119,11 +123,19 @@ impl Game {
         matches!(self.stage, Stage::Playable { .. })
     }
 
+    /// The address of the site where it is played. `None` while it is in the works.
+    pub(crate) fn url(&self) -> Option<&'static str> {
+        match self.stage {
+            Stage::Playable { url, .. } => Some(url),
+            Stage::InTheWorks => None,
+        }
+    }
+
     /// Where it stands, in `lang`: `Playable · v0.1.0`, `In the works`.
     pub(crate) fn status(&self, lang: impl Borrow<Lang>) -> String {
         let texts = &lang.borrow().texts().games;
         match self.stage {
-            Stage::Playable { version } => format!("{} · v{version}", texts.playable),
+            Stage::Playable { version, .. } => format!("{} · v{version}", texts.playable),
             Stage::InTheWorks => texts.in_the_works.to_owned(),
         }
     }
@@ -137,7 +149,10 @@ pub(crate) const GAMES: &[Game] = &[
             en: "3D ski and snowboard racing · browser",
             fr: "Course de ski et snowboard 3D · navigateur",
         }),
-        stage: Stage::Playable { version: "0.1.0" },
+        stage: Stage::Playable {
+            version: "0.1.0",
+            url: "https://last-cabin.flipstim.xyz/",
+        },
         pitch: Some(Tr {
             en: "Inès on skis or Marius on a snowboard: race down the piste at golden hour, pass \
                  your rival and catch the last gondola.",
@@ -148,13 +163,19 @@ pub(crate) const GAMES: &[Game] = &[
     Game {
         title: "Txapela",
         genre: None,
-        stage: Stage::Playable { version: "0.1.0" },
+        stage: Stage::Playable {
+            version: "0.1.0",
+            url: "https://txapela.flipstim.xyz/",
+        },
         pitch: None,
     },
     Game {
         title: "Tuckline",
         genre: None,
-        stage: Stage::Playable { version: "0.1.0" },
+        stage: Stage::Playable {
+            version: "0.1.0",
+            url: "https://tuckline.flipstim.xyz/",
+        },
         pitch: None,
     },
 ];
