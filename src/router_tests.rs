@@ -299,10 +299,12 @@ async fn every_game_shows_on_the_catalogue_and_the_home_page() {
             } else {
                 "jeu"
             };
+            let title = match game.url() {
+                Some(url) => format!("<a class=\"liste-titre\" href=\"{url}\">{}</a>", game.title),
+                None => format!("<span class=\"liste-titre\">{}</span>", game.title),
+            };
             let mut entry = format!(
-                "<li class=\"{class}\"><span class=\"liste-titre\">{}</span><span \
-                 class=\"statut\">{}</span>",
-                game.title,
+                "<li class=\"{class}\">{title}<span class=\"statut\">{}</span>",
                 game.status(lang)
             );
             if let Some(genre) = game.genre {
@@ -314,6 +316,41 @@ async fn every_game_shows_on_the_catalogue_and_the_home_page() {
                 entry.push_str("</li>");
             }
             assert!(html.contains(&entry), "{path}: no entry {entry}");
+        }
+    }
+}
+
+/// The title of every playable game leads to its own site, over HTTPS, on a subdomain of the
+/// studio, in the catalogue and in the games panel of the home page, in both languages.
+#[tokio::test]
+async fn every_playable_game_links_to_its_site() {
+    let playable: Vec<_> = GAMES.iter().filter(|game| game.is_playable()).collect();
+    assert!(!playable.is_empty(), "no game can be played");
+    for game in &playable {
+        let url = game.url().expect("a playable game should have a site");
+        let host = url
+            .strip_prefix("https://")
+            .and_then(|rest| rest.strip_suffix('/'))
+            .unwrap_or_else(|| panic!("{}: {url} is not an https://…/ address", game.title));
+        assert!(
+            host.ends_with(".flipstim.xyz") && !host.contains('/'),
+            "{}: {url} is not a site of the studio",
+            game.title
+        );
+    }
+    for path in ["/games", "/", "/fr/jeux", "/fr/"] {
+        let (_, _, html) = page(path).await;
+        for game in &playable {
+            let link = format!(
+                "<a class=\"liste-titre\" href=\"{}\">{}</a>",
+                game.url().unwrap_or_default(),
+                game.title
+            );
+            assert_eq!(
+                html.matches(&link).count(),
+                1,
+                "{path}: no single link {link}"
+            );
         }
     }
 }
