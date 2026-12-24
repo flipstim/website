@@ -20,8 +20,27 @@ mod security;
 #[cfg(target_arch = "wasm32")]
 mod worker;
 
-use axum::{Router, response::Redirect, routing::get};
+use axum::{
+    Router,
+    http::{StatusCode, header},
+    response::{IntoResponse, Redirect, Response},
+    routing::get,
+};
 use i18n::{Lang, Page};
+
+/// The answer to a request the router never sees because its address is not a valid URI, such as
+/// a path with a raw `<`: a plain 400, never kept, with the security headers of every other
+/// answer. The Worker sends it (`src/worker.rs`); browsers encode such characters, so only
+/// hand-made requests get it.
+pub async fn bad_request() -> Response {
+    let response = (
+        StatusCode::BAD_REQUEST,
+        [(header::CACHE_CONTROL, "no-store")],
+        "Bad request\n",
+    )
+        .into_response();
+    security::security_headers(response).await
+}
 
 /// The routes of the site: every page in every language, the files they load, and a page for any
 /// other address.
