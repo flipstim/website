@@ -1,0 +1,19 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The games of the studio, in the order of the catalogue. -#}
+{% extends "base.html" %}
+{% block title %}{{ t.frame.games }} · Flipstim{% endblock %}
+{% block description %}{{ t.games.description }}{% endblock %}
+{% block content %}
+<div class="cadre page">
+<p class="surtitre">{{ t.games.label }}</p>
+<h1>{{ t.games.title }}</h1>
+{% if games.is_empty() %}
+<p class="chapeau">{{ t.games.empty }}</p>
+<a class="lien-suite" href="{{ Page::Journal.path(lang) }}">{{ t.games.follow }}</a>
+{% else %}
+{% include "game-list.html" %}
+{% endif %}
+</div>
+{% endblock %}

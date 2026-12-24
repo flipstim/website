@@ -1,0 +1,18 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The journal of the studio: its transmissions, the most recent first. -#}
+{% extends "base.html" %}
+{% block title %}{{ t.frame.journal }} · Flipstim{% endblock %}
+{% block description %}{{ t.journal.description }}{% endblock %}
+{% block content %}
+<div class="cadre page">
+<p class="surtitre">{{ t.journal.label }}</p>
+<h1>{{ t.journal.title }}</h1>
+{% if posts.is_empty() %}
+<p class="chapeau">{{ t.journal.empty }}</p>
+{% else %}
+{% include "post-list.html" %}
+{% endif %}
+</div>
+{% endblock %}

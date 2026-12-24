@@ -1,0 +1,71 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The frame of every page: head, system bar, ticker, header and footer, in the language `lang`,
+    with its texts `t`. `current` is the page shown, `None` on the page of an unknown address: the
+    navigation marks it, and the switcher leads to the same page in the other language. The ticker
+    reads the games of the studio, so it says where each one stands. -#}
+<!doctype html>
+<html lang="{{ lang.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090A0C">
+<title>{% block title %}Flipstim{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ t.frame.description }}{% endblock %}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/oxanium-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/console.js" defer></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">{{ t.frame.skip }}</a>
+<header class="bandeau">
+<div class="systeme">
+<div class="cadre systeme-ligne">
+<span aria-hidden="true"><span class="voyant">●</span> Flipstim // {{ lang.code() }}</span>
+<button class="mouvement" id="mouvement" type="button" aria-pressed="false" data-js hidden>{{ t.frame.motion }}</button>
+</div>
+</div>
+<div class="defilement" aria-hidden="true">
+<div class="rayures"></div>
+<div class="defilement-fenetre">
+<div class="defilement-piste">
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+</div>
+</div>
+<div class="rayures"></div>
+</div>
+<div class="cadre bandeau-ligne">
+<a class="logo" href="{{ Page::Home.path(lang) }}"><svg aria-hidden="true" width="38" height="22" viewBox="0 0 34 20" fill="none" stroke="#FF3344" stroke-width="1.6"><rect x="1" y="1" width="32" height="18" rx="2"></rect><rect x="19" y="5" width="10" height="10" fill="#FF3344"></rect></svg>FLIPSTIM</a>
+<nav class="nav" aria-label="{{ t.frame.nav }}">
+<ul>
+<li><a href="{{ Page::Games.path(lang) }}"{% if current == Some(Page::Games) %} aria-current="page"{% endif %}>{{ t.frame.games }}</a></li>
+<li><a href="{{ Page::Journal.path(lang) }}"{% if current == Some(Page::Journal) %} aria-current="page"{% endif %}>{{ t.frame.journal }}</a></li>
+<li><a href="{{ Page::Studio.path(lang) }}"{% if current == Some(Page::Studio) %} aria-current="page"{% endif %}>{{ t.frame.studio }}</a></li>
+<li><a href="{{ Page::Press.path(lang) }}"{% if current == Some(Page::Press) %} aria-current="page"{% endif %}>{{ t.frame.press }}</a></li>
+<li><a class="raccourci" href="{{ Page::Home.path(lang) }}#console">{{ t.frame.console }} <kbd>⌘K</kbd></a></li>
+<li><a class="langue" href="{{ current.unwrap_or(Page::Home).path(lang.other()) }}" hreflang="{{ lang.other().code() }}" lang="{{ lang.other().code() }}">{{ lang.other().name() }}</a></li>
+</ul>
+</nav>
+</div>
+</header>
+
+<main id="contenu">
+{% block content %}{% endblock %}
+</main>
+
+<div class="bande" aria-hidden="true">
+<div class="rayures"></div>
+<div class="graduations"></div>
+<div class="rayures"></div>
+</div>
+
+<footer class="pied">
+<div class="cadre pied-ligne">
+<span>{{ t.frame.footer }}</span>
+</div>
+</footer>
+</body>
+</html>

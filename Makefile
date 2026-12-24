@@ -20,7 +20,7 @@ build-release: ## Build the project in release mode
 	cargo build --release
 
 .PHONY: run
-run: ## Run the project
+run: ## Run the local server (http://127.0.0.1:3000)
 	cargo run
 
 .PHONY: watch
@@ -101,16 +101,16 @@ pre-commit: lint test ## Run pre-commit checks
 hooks: ## Run the prek hooks on all files
 	prek run -a
 
-##@ Docker
+##@ Cloudflare
 
-.PHONY: docker-build
-docker-build: ## Build Docker image
-	docker build -t website:latest .
+.PHONY: worker-dev
+worker-dev: ## Run the Cloudflare Worker locally (http://localhost:8787)
+	@npx --yes wrangler@4 dev
 
-.PHONY: docker-run
-docker-run: ## Run Docker container
-	docker run --rm -it website:latest
+.PHONY: worker-check
+worker-check: ## Build the Worker without deploying it
+	@npx --yes wrangler@4 deploy --dry-run
 
-.PHONY: docker-shell
-docker-shell: ## Open shell in Docker container
-	docker run --rm -it website:latest /bin/sh
+.PHONY: deploy
+deploy: ## Deploy the Worker to Cloudflare
+	@npx --yes wrangler@4 deploy

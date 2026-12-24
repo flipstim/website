@@ -1,0 +1,9 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The list of the posts, included by the journal and by the journal panel of the home page. -#}
+<ul class="liste">
+{% for post in posts %}
+<li><span class="liste-meta">{{ post.date }}</span><span class="liste-titre">{{ post.title.get(lang) }}</span><span class="texte-doux">{{ post.summary.get(lang) }}</span></li>
+{% endfor %}
+</ul>

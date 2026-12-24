@@ -1,0 +1,86 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The home page: the heading with its readouts, the console and one panel per destination.
+    Without a script, each destination is a link to its page and the first panel shows. With
+    web/console.js, the console filters the destinations and a destination opens its panel here.
+    Each panel carries its own header, with the number of its destination. -#}
+{% extends "base.html" %}
+{% block content %}
+<div class="cadre accueil">
+<div class="entete">
+<p class="surtitre">{{ t.home.kicker }}</p>
+<h1><span>{{ t.home.title_start }}</span> <span class="titre-bloc">{{ t.home.title_end }}</span></h1>
+<div class="entete-pied">
+<p class="chapeau">{{ t.frame.description }}</p>
+<dl class="releves">
+<div><dt>{{ t.home.count_games }}</dt><dd>{{ "{:02}"|format(games.len()) }}</dd></div>
+<div><dt>{{ t.home.count_playable }}</dt><dd>{{ "{:02}"|format(self.playable()) }}</dd></div>
+<div><dt>{{ t.home.count_languages }}</dt><dd>{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %}</dd></div>
+</dl>
+</div>
+</div>
+
+<div class="graduations" aria-hidden="true"></div>
+
+<div class="poste">
+<div class="console" id="console" tabindex="-1">
+<p class="console-titre"><span class="rayures" aria-hidden="true"></span><span>{{ t.home.console_title }}</span></p>
+<div class="console-corps">
+<p class="console-invite" id="console-invite">&gt; {{ t.home.prompt }}</p>
+<input id="console-q" type="search" autocomplete="off" spellcheck="false" aria-labelledby="console-invite" aria-controls="console-destinations" placeholder="{{ t.home.placeholder }}" data-js hidden>
+<nav aria-labelledby="console-invite">
+<ul class="destinations" id="console-destinations">
+{% for d in destinations %}
+<li><a class="destination" href="{{ d.href(lang) }}" data-panel="{{ d.id }}"{% if loop.first %} aria-current="true"{% endif %}><span class="destination-cle">{{ d.number }}</span><span class="destination-nom">{{ d.label.get(lang) }}</span><span class="destination-indice">{{ d.hint.get(lang) }}</span></a></li>
+{% endfor %}
+</ul>
+</nav>
+<p class="console-note" data-empty hidden>{{ t.home.no_match }}</p>
+<p class="console-note console-astuce" data-js hidden>{{ t.home.tip }} <kbd>⌘K</kbd> ({{ t.home.tip_or }} <kbd>Ctrl K</kbd>) {{ t.home.tip_end }}</p>
+</div>
+</div>
+
+<section class="sortie" aria-live="polite" aria-label="{{ t.home.output }}">
+
+<div class="panneau" data-panel="games">
+<p class="panneau-entete"><span>{{ t.games.label }}</span><span aria-hidden="true">01</span></p>
+<h2>{{ t.games.title }}</h2>
+{% if games.is_empty() %}
+<p class="texte-doux">{{ t.games.empty }}</p>
+{% else %}
+{% include "game-list.html" %}
+{% endif %}
+<a class="lien-suite" href="{{ Page::Games.path(lang) }}">{{ t.home.all_games }}</a>
+</div>
+
+<div class="panneau" data-panel="journal" hidden>
+<p class="panneau-entete"><span>{{ t.journal.label }}</span><span aria-hidden="true">02</span></p>
+<h2>{{ t.journal.title }}</h2>
+{% if posts.is_empty() %}
+<p class="texte-doux">{{ t.journal.empty }}</p>
+{% else %}
+{% include "post-list.html" %}
+{% endif %}
+<a class="lien-suite" href="{{ Page::Journal.path(lang) }}">{{ t.home.all_journal }}</a>
+</div>
+
+<div class="panneau" data-panel="studio" hidden>
+<p class="panneau-entete"><span>{{ t.studio.label }}</span><span aria-hidden="true">03</span></p>
+<h2>{{ t.studio.title }}</h2>
+<p class="texte-large">{{ t.studio.lead }}</p>
+<a class="lien-suite" href="{{ Page::Studio.path(lang) }}">{{ t.home.read_more }}</a>
+</div>
+
+<div class="panneau" data-panel="press" hidden>
+<p class="panneau-entete"><span>{{ t.press.label }}</span><span aria-hidden="true">04</span></p>
+<h2>{{ t.press.title }}</h2>
+<p class="texte-doux">{{ t.press.lead }}</p>
+<a class="bouton" href="/logo.svg" download="flipstim.svg">{{ t.press.download }}</a>
+<a class="lien-suite" href="{{ Page::Press.path(lang) }}">{{ t.home.press_page }}</a>
+</div>
+
+</section>
+</div>
+</div>
+{% endblock %}

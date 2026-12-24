@@ -5,6 +5,6 @@
 path = "hack/header.txt"
 
 [files]
-includes = ["*.sh", "*.toml", "*.yaml", "*.yml", "Makefile"]
+includes = ["*.rs", "*.sh", "*.toml", "*.yaml", "*.yml", "Makefile"]
 
 excludes = ["*.json", ".git/*", "hack/header.txt", "node_modules/*", "target/*", "vendor/*"]

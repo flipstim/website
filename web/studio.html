@@ -1,0 +1,15 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    What the studio is. -#}
+{% extends "base.html" %}
+{% block title %}{{ t.frame.studio }} · Flipstim{% endblock %}
+{% block content %}
+<div class="cadre page">
+<p class="surtitre">{{ t.studio.label }}</p>
+<h1>{{ t.studio.title }}</h1>
+<p class="chapeau">{{ t.studio.lead }}</p>
+<p class="texte-doux">{{ t.studio.origin }} <cite>{{ t.studio.book }}</cite>{{ t.studio.origin_end }}</p>
+<a class="lien-suite" href="{{ Page::Journal.path(lang) }}">{{ t.studio.read_journal }}</a>
+</div>
+{% endblock %}
