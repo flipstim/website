@@ -42,6 +42,8 @@ cd "${ROOT_DIR}"
 
 # Without an argument, rustup installs the channel, the wasm32 target and the components of
 # rust-toolchain.toml, and does nothing when they are already there (rustup 1.28 or later).
+# A toolchain that does not come from rustup (a distribution package) ignores that file and
+# manages its own targets.
 if command -v rustup >/dev/null 2>&1; then
   rustup toolchain install
 fi

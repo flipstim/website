@@ -23,6 +23,17 @@ make worker-check # builds the Worker without deploying it
 make deploy       # deploys the Worker to Cloudflare
 ```
 
+## Deploy
+
+Cloudflare Workers Builds deploys the Worker from this repository, with these settings:
+
+- Build command: `./hack/worker-build.sh`
+- Deploy command: `. "$HOME/.cargo/env" && npx wrangler deploy`
+
+The build machine has no Rust toolchain. `hack/worker-build.sh`, also the `build.command` of `wrangler.jsonc`,
+installs rustup when `cargo` is missing, then the toolchain of `rust-toolchain.toml` with its `wasm32` target, and
+builds the Worker into `build/` with `worker-build`.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
