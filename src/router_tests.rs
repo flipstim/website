@@ -179,6 +179,24 @@ async fn the_page_of_an_unknown_address_is_a_404_in_its_language_never_kept() {
     }
 }
 
+/// An address with a raw `<` is not a valid URI, so the Worker cannot hand it to the router: it
+/// answers [`crate::bad_request`], a plain 400, never kept, with the security headers.
+#[tokio::test]
+async fn a_request_with_an_invalid_address_is_a_400_with_the_security_headers() {
+    assert!(
+        "https://flipstim.xyz/a<b"
+            .parse::<axum::http::Uri>()
+            .is_err(),
+        "a raw < should not parse as a URI, or the Worker would never need the 400"
+    );
+    let response = crate::bad_request().await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let headers = response.headers().clone();
+    assert_eq!(header_of(&headers, &header::CACHE_CONTROL), "no-store");
+    assert!(header_of(&headers, &header::CONTENT_TYPE).starts_with("text/plain"));
+    assert_security_headers("an invalid address", &headers);
+}
+
 /// The switcher of every page leads to the same page in the other language, whose switcher leads
 /// back.
 #[tokio::test]
