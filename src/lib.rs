@@ -8,8 +8,11 @@
 //! Worker, compiled to WebAssembly (entry point `fetch` in `src/worker.rs`). Every page is written
 //! by the server; the one script of the site, `web/console.js`, only adds the shortcut and the
 //! filter of the console.
+//!
+//! The site speaks English at its root and French under `/fr/` (see [`i18n`]).
 mod assets;
 mod content;
+mod i18n;
 mod pages;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod router_tests;
@@ -17,16 +20,27 @@ mod security;
 #[cfg(target_arch = "wasm32")]
 mod worker;
 
-use axum::{Router, routing::get};
+use axum::{Router, response::Redirect, routing::get};
+use i18n::{Lang, Page};
 
-/// The routes of the site: the pages, the files they load, and a page for any other address.
+/// The routes of the site: every page in every language, the files they load, and a page for any
+/// other address.
 pub fn router() -> Router {
-    Router::new()
-        .route("/", get(pages::home))
-        .route("/jeux", get(pages::games))
-        .route("/journal", get(pages::journal))
-        .route("/studio", get(pages::studio))
-        .route("/presse", get(pages::press))
+    let mut router = Router::new();
+    for lang in Lang::ALL {
+        for page in Page::ALL {
+            router = router.route(
+                page.path(lang),
+                get(move || async move { pages::page(page, lang) }),
+            );
+        }
+    }
+    router
+        // The French home page is `/fr/`: `/fr` leads there instead of to a 404.
+        .route(
+            "/fr",
+            get(|| async { Redirect::permanent(Page::Home.path(Lang::Fr)) }),
+        )
         .route("/style.css", get(assets::style))
         .route("/console.js", get(assets::console_script))
         .route("/logo.svg", get(assets::logo))

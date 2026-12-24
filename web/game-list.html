@@ -1,0 +1,10 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The list of the games, included by the catalogue and by the games panel of the home page. A
+    game not yet described shows its title and status only. The style sheet numbers the games. -#}
+<ul class="liste jeux">
+{% for game in games %}
+<li class="jeu{% if game.is_playable() %} jeu-jouable{% endif %}"><span class="liste-titre">{{ game.title }}</span><span class="statut">{{ game.status(lang) }}</span>{% if let Some(genre) = game.genre %}<span class="liste-meta">{{ genre.get(lang) }}</span>{% endif %}{% if let Some(pitch) = game.pitch %}<span class="texte-doux">{{ pitch.get(lang) }}</span>{% endif %}</li>
+{% endfor %}
+</ul>

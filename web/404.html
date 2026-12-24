@@ -1,14 +1,14 @@
 {#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
     SPDX-License-Identifier: Apache-2.0
 
-    The page of an address the site does not know. -#}
+    The page of an address the site does not know, in the language of that address. -#}
 {% extends "base.html" %}
-{% block title %}Signal perdu · Flipstim{% endblock %}
+{% block title %}{{ t.not_found.title }} · Flipstim{% endblock %}
 {% block content %}
-<div class="cadre page">
-<p class="surtitre">// ERREUR 404</p>
-<h1>Signal perdu.</h1>
-<p class="chapeau">Rien à cette adresse.</p>
-<a class="bouton" href="/#console">Retour à la console</a>
+<div class="cadre page erreur">
+<p class="surtitre">{{ t.not_found.label }}</p>
+<h1>{{ t.not_found.title }}.</h1>
+<p class="chapeau">{{ t.not_found.lead }}</p>
+<a class="bouton" href="{{ Page::Home.path(lang) }}#console">{{ t.not_found.back }}</a>
 </div>
 {% endblock %}

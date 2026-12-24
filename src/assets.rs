@@ -71,17 +71,12 @@ pub(crate) async fn favicon() -> File<&'static str> {
 /// Google Fonts. Their licence is in `assets/fonts/`.
 pub(crate) async fn font(Path(file): Path<String>) -> Result<File<&'static [u8]>, StatusCode> {
     let bytes: &'static [u8] = match file.as_str() {
-        "chakra-petch-v13-latin-400.woff2" => {
-            include_bytes!("../assets/fonts/chakra-petch-v13-latin-400.woff2")
+        "oxanium-v21-latin.woff2" => include_bytes!("../assets/fonts/oxanium-v21-latin.woff2"),
+        "ibm-plex-mono-v23-latin-400.woff2" => {
+            include_bytes!("../assets/fonts/ibm-plex-mono-v23-latin-400.woff2")
         }
-        "chakra-petch-v13-latin-600.woff2" => {
-            include_bytes!("../assets/fonts/chakra-petch-v13-latin-600.woff2")
-        }
-        "chakra-petch-v13-latin-700.woff2" => {
-            include_bytes!("../assets/fonts/chakra-petch-v13-latin-700.woff2")
-        }
-        "jetbrains-mono-v24-latin.woff2" => {
-            include_bytes!("../assets/fonts/jetbrains-mono-v24-latin.woff2")
+        "ibm-plex-mono-v23-latin-500.woff2" => {
+            include_bytes!("../assets/fonts/ibm-plex-mono-v23-latin-500.woff2")
         }
         _ => return Err(StatusCode::NOT_FOUND),
     };

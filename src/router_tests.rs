@@ -2,21 +2,32 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The routes through `tower::ServiceExt::oneshot`, without a socket: the status, the headers and
-//! what a page holds for a browser without JavaScript.
-use crate::content::DESTINATIONS;
+//! what a page holds for a browser without JavaScript, in both languages.
+use crate::content::{DESTINATIONS, GAMES};
+use crate::i18n::Lang;
 use crate::router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use tower::ServiceExt as _;
 
-/// The pages of the site, each one with the text its `<h1>` holds.
-const PAGES: &[(&str, &str)] = &[
-    ("/", "Basculez dans d'autres sens."),
-    ("/jeux", "Les jeux"),
-    ("/journal", "Les transmissions"),
-    ("/studio", "Fait par des IA"),
-    ("/presse", "Kit presse"),
+/// The pages of the site: the address, the language and the text the `<h1>` holds without its
+/// tags, as Askama writes it (an apostrophe becomes `&#39;`). The addresses are written out instead of read from
+/// `Page::path`: the test checks the addresses of the site, not the table the router reads.
+const PAGES: &[(&str, &str, &str)] = &[
+    ("/", "en", "Flip into other senses."),
+    ("/games", "en", "Games"),
+    ("/journal", "en", "Transmissions"),
+    ("/studio", "en", "Made by AI"),
+    ("/press", "en", "Press kit"),
+    ("/fr/", "fr", "Basculez dans d&#39;autres sens."),
+    ("/fr/jeux", "fr", "Les jeux"),
+    ("/fr/journal", "fr", "Les transmissions"),
+    ("/fr/studio", "fr", "Fait par des IA"),
+    ("/fr/presse", "fr", "Kit presse"),
 ];
+
+/// The home page of each language.
+const HOMES: [(&str, Lang); 2] = [("/", Lang::En), ("/fr/", Lang::Fr)];
 
 /// Asks the router for `path` and returns the status, the headers and the body of its answer.
 async fn get(path: &str) -> (StatusCode, HeaderMap, Vec<u8>) {
@@ -48,6 +59,31 @@ fn header_of<'a>(headers: &'a HeaderMap, name: &header::HeaderName) -> &'a str {
         .get(name)
         .and_then(|value| value.to_str().ok())
         .unwrap_or_default()
+}
+
+/// The text of the first `<h1>` of `html`, without its tags: the heading of the home page sets
+/// its second part in a `<span>`.
+fn heading(html: &str) -> String {
+    let start = html.find("<h1").expect("a page should hold a <h1>");
+    let end = html[start..].find("</h1>").expect("the <h1> should close") + start;
+    let mut text = String::new();
+    let mut in_tag = false;
+    for character in html[start..end].chars() {
+        match character {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => text.push(character),
+            _ => {}
+        }
+    }
+    text
+}
+
+/// Where the language switcher of `html` leads.
+fn switcher(html: &str) -> String {
+    let start = "<a class=\"langue\" href=\"";
+    let at = html.find(start).expect("a page should hold the switcher") + start.len();
+    html[at..].split('"').next().unwrap_or_default().to_owned()
 }
 
 /// Whether `html` holds an event handler attribute, such as ` onclick=`.
@@ -89,8 +125,8 @@ fn assert_security_headers(path: &str, headers: &HeaderMap) {
 }
 
 #[tokio::test]
-async fn every_page_answers_its_html_with_the_security_headers() {
-    for (path, heading) in PAGES {
+async fn every_page_answers_its_html_in_its_language_with_the_security_headers() {
+    for (path, lang, expected) in PAGES {
         let (status, headers, html) = page(path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
         assert_eq!(
@@ -105,26 +141,66 @@ async fn every_page_answers_its_html_with_the_security_headers() {
         );
         assert_security_headers(path, &headers);
         assert!(
-            html.contains(&format!("<h1>{heading}</h1>")),
-            "{path}: no <h1> {heading:?}"
+            html.contains(&format!("<html lang=\"{lang}\">")),
+            "{path}: not in {lang}"
         );
+        assert_eq!(heading(&html), *expected, "{path}");
     }
 }
 
+/// The French home page is `/fr/`: `/fr` leads there for good.
 #[tokio::test]
-async fn the_page_of_an_unknown_address_is_a_404_never_kept() {
-    let (status, headers, html) = page("/nulle-part").await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(header_of(&headers, &header::CACHE_CONTROL), "no-store");
-    assert_security_headers("/nulle-part", &headers);
-    assert!(html.contains("Signal perdu."));
+async fn the_french_root_leads_to_the_french_home_page() {
+    let (status, headers, _) = get("/fr").await;
+    assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
+    assert_eq!(header_of(&headers, &header::LOCATION), "/fr/");
+    assert_security_headers("/fr", &headers);
+}
+
+/// An unknown address answers a 404 in the language of the address, never kept, whose switcher
+/// leads to the home page of the other language.
+#[tokio::test]
+async fn the_page_of_an_unknown_address_is_a_404_in_its_language_never_kept() {
+    for (path, lang, expected, other_home) in [
+        ("/nulle-part", "en", "Signal lost.", "/fr/"),
+        ("/fr/nulle-part", "fr", "Signal perdu.", "/"),
+    ] {
+        let (status, headers, html) = page(path).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+        assert_eq!(
+            header_of(&headers, &header::CACHE_CONTROL),
+            "no-store",
+            "{path}"
+        );
+        assert_security_headers(path, &headers);
+        assert!(html.contains(&format!("<html lang=\"{lang}\">")), "{path}");
+        assert_eq!(heading(&html), expected, "{path}");
+        assert_eq!(switcher(&html), other_home, "{path}");
+    }
+}
+
+/// The switcher of every page leads to the same page in the other language, whose switcher leads
+/// back.
+#[tokio::test]
+async fn the_switcher_leads_to_the_same_page_in_the_other_language() {
+    for (path, lang, _) in PAGES {
+        let (_, _, html) = page(path).await;
+        let other = switcher(&html);
+        let (status, _, other_html) = page(&other).await;
+        assert_eq!(status, StatusCode::OK, "{path} → {other}");
+        assert!(
+            !other_html.contains(&format!("<html lang=\"{lang}\">")),
+            "{path} → {other}: the same language"
+        );
+        assert_eq!(switcher(&other_html), *path, "{other} does not lead back");
+    }
 }
 
 /// The policy forbids inline code: a `<script>` without `src` or a `style` attribute would be
 /// blocked by the browser, so no page may hold one.
 #[tokio::test]
 async fn no_page_holds_inline_script_or_style() {
-    for (path, _) in PAGES {
+    for (path, _, _) in PAGES {
         let (_, _, html) = page(path).await;
         for script in html.split("<script").skip(1) {
             let tag = script.split('>').next().unwrap_or_default();
@@ -136,36 +212,113 @@ async fn no_page_holds_inline_script_or_style() {
     }
 }
 
-/// Without JavaScript, the console is a list of links: each destination reaches its page, and the
-/// home page holds the panel the script opens for it.
+/// Without JavaScript, the console is a list of links: each destination reaches its page in the
+/// language of the console, and the home page holds the panel the script opens for it.
 #[tokio::test]
 async fn the_console_works_without_javascript() {
-    let (_, _, html) = page("/").await;
-    for destination in DESTINATIONS {
-        let link = format!(
-            "<a class=\"destination\" href=\"{}\" data-panel=\"{}\"",
-            destination.path, destination.id
-        );
-        assert!(html.contains(&link), "no link {link}");
-        let panel = format!("class=\"panneau\" data-panel=\"{}\"", destination.id);
-        assert!(html.contains(&panel), "no panel {panel}");
-    }
-    // The field and the tip need the script: hidden without it.
-    assert!(html.contains("id=\"console-q\""));
-    for line in html.lines().filter(|line| line.contains("data-js")) {
-        assert!(line.contains(" hidden"), "shown without the script: {line}");
+    for (home, lang) in HOMES {
+        let (_, _, html) = page(home).await;
+        for destination in DESTINATIONS {
+            let link = format!(
+                "<a class=\"destination\" href=\"{}\" data-panel=\"{}\"",
+                destination.href(lang),
+                destination.id
+            );
+            assert!(html.contains(&link), "{home}: no link {link}");
+            let panel = format!("class=\"panneau\" data-panel=\"{}\"", destination.id);
+            assert!(html.contains(&panel), "{home}: no panel {panel}");
+        }
+        // The field and the tip need the script: hidden without it.
+        assert!(html.contains("id=\"console-q\""), "{home}");
+        for line in html.lines().filter(|line| line.contains("data-js")) {
+            assert!(
+                line.contains(" hidden"),
+                "{home}: shown without the script: {line}"
+            );
+        }
     }
 }
 
-/// A page whose destination is local answers: no link of the console leads to a 404.
+/// Every destination of the console leads to a page of the site that answers, in both
+/// languages: no link of the console leads to a 404.
 #[tokio::test]
-async fn every_local_destination_has_its_page() {
-    for destination in DESTINATIONS
-        .iter()
-        .filter(|destination| destination.path.starts_with('/'))
-    {
-        let (status, _, _) = get(destination.path).await;
-        assert_eq!(status, StatusCode::OK, "{}", destination.path);
+async fn every_destination_has_its_page() {
+    for lang in Lang::ALL {
+        for destination in DESTINATIONS {
+            let href = destination.href(lang);
+            let (status, _, _) = get(href).await;
+            assert_eq!(status, StatusCode::OK, "{href}");
+        }
+    }
+}
+
+/// The site shows neither how it is built nor a link to its code: no page names its stack or
+/// links to its repository.
+#[tokio::test]
+async fn no_page_shows_the_stack_or_links_to_the_code() {
+    for (path, _, _) in PAGES {
+        let (_, _, html) = page(path).await;
+        for word in ["github.com", "WebAssembly", "Cloudflare", "Rust"] {
+            assert!(!html.contains(word), "{path}: shows {word:?}");
+        }
+    }
+}
+
+/// Every game shows in the catalogue and in the games panel of the home page, in both languages.
+/// A game not yet described shows its title and status only: no empty genre, no empty pitch.
+#[tokio::test]
+async fn every_game_shows_on_the_catalogue_and_the_home_page() {
+    for (path, lang) in [
+        ("/games", Lang::En),
+        ("/", Lang::En),
+        ("/fr/jeux", Lang::Fr),
+        ("/fr/", Lang::Fr),
+    ] {
+        let (_, _, html) = page(path).await;
+        for game in GAMES {
+            let class = if game.is_playable() {
+                "jeu jeu-jouable"
+            } else {
+                "jeu"
+            };
+            let mut entry = format!(
+                "<li class=\"{class}\"><span class=\"liste-titre\">{}</span><span \
+                 class=\"statut\">{}</span>",
+                game.title,
+                game.status(lang)
+            );
+            if let Some(genre) = game.genre {
+                entry.push_str(&format!(
+                    "<span class=\"liste-meta\">{}</span>",
+                    genre.get(lang)
+                ));
+            } else if game.pitch.is_none() {
+                entry.push_str("</li>");
+            }
+            assert!(html.contains(&entry), "{path}: no entry {entry}");
+        }
+    }
+}
+
+/// The ticker of every page says where each game stands, in the language of the page, and the
+/// readouts of each home page count the games and the playable ones.
+#[tokio::test]
+async fn the_ticker_and_the_readouts_follow_the_games() {
+    for (path, lang, _) in PAGES {
+        let (_, _, html) = page(path).await;
+        let lang = if *lang == "fr" { Lang::Fr } else { Lang::En };
+        for game in GAMES {
+            let fact = format!("{} · {} //", game.title, game.status(lang));
+            assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
+        }
+    }
+    let playable = GAMES.iter().filter(|game| game.is_playable()).count();
+    for (home, _) in HOMES {
+        let (_, _, html) = page(home).await;
+        for count in [GAMES.len(), playable] {
+            let readout = format!("<dd>{count:02}</dd>");
+            assert!(html.contains(&readout), "{home}: no readout {readout}");
+        }
     }
 }
 
@@ -199,7 +352,7 @@ async fn every_font_of_the_style_sheet_is_served() {
         .skip(1)
         .filter_map(|rest| rest.split(')').next())
         .collect();
-    assert_eq!(fonts.len(), 4, "the style sheet should name four fonts");
+    assert_eq!(fonts.len(), 3, "the style sheet should name three fonts");
     for font in fonts {
         let (status, headers, body) = get(font).await;
         assert_eq!(status, StatusCode::OK, "{font}");
@@ -214,12 +367,25 @@ async fn every_font_of_the_style_sheet_is_served() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-/// The page of the navigation is marked, and only that one.
+/// The page of the navigation is marked, and only that one, in both languages.
 #[tokio::test]
 async fn the_navigation_marks_the_current_page() {
-    let (_, _, html) = page("/journal").await;
-    assert!(html.contains("<a href=\"/journal\" aria-current=\"page\">Journal</a>"));
-    assert_eq!(html.matches("aria-current=\"page\"").count(), 1);
-    let (_, _, home) = page("/").await;
-    assert!(!home.contains("aria-current=\"page\""));
+    for (path, link) in [
+        (
+            "/journal",
+            "<a href=\"/journal\" aria-current=\"page\">Journal</a>",
+        ),
+        (
+            "/fr/presse",
+            "<a href=\"/fr/presse\" aria-current=\"page\">Presse</a>",
+        ),
+    ] {
+        let (_, _, html) = page(path).await;
+        assert!(html.contains(link), "{path}: not marked");
+        assert_eq!(html.matches("aria-current=\"page\"").count(), 1, "{path}");
+    }
+    for (home, _) in HOMES {
+        let (_, _, html) = page(home).await;
+        assert!(!html.contains("aria-current=\"page\""), "{home}");
+    }
 }

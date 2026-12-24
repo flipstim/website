@@ -1,33 +1,52 @@
 {#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
     SPDX-License-Identifier: Apache-2.0
 
-    The frame of every page: head, header, ground and footer. `current` names the page of the
-    navigation, empty on the home page and on the page of an unknown address. -#}
+    The frame of every page: head, system bar, ticker, header and footer, in the language `lang`,
+    with its texts `t`. `current` is the page shown, `None` on the page of an unknown address: the
+    navigation marks it, and the switcher leads to the same page in the other language. The ticker
+    reads the games of the studio, so it says where each one stands. -#}
 <!doctype html>
-<html lang="fr">
+<html lang="{{ lang.code() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#04070F">
+<meta name="theme-color" content="#090A0C">
 <title>{% block title %}Flipstim{% endblock %}</title>
-<meta name="description" content="{% block description %}Flipstim est un studio de jeux vidéo dont les jeux sont faits par des intelligences artificielles.{% endblock %}">
+<meta name="description" content="{% block description %}{{ t.frame.description }}{% endblock %}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" href="/fonts/chakra-petch-v13-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/oxanium-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/console.js" defer></script>
 </head>
 <body>
-<a class="evitement" href="#contenu">Aller au contenu</a>
+<a class="evitement" href="#contenu">{{ t.frame.skip }}</a>
 <header class="bandeau">
+<div class="systeme">
+<div class="cadre systeme-ligne">
+<span aria-hidden="true"><span class="voyant">●</span> Flipstim // {{ lang.code() }}</span>
+<button class="mouvement" id="mouvement" type="button" aria-pressed="false" data-js hidden>{{ t.frame.motion }}</button>
+</div>
+</div>
+<div class="defilement" aria-hidden="true">
+<div class="rayures"></div>
+<div class="defilement-fenetre">
+<div class="defilement-piste">
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+</div>
+</div>
+<div class="rayures"></div>
+</div>
 <div class="cadre bandeau-ligne">
-<a class="logo" href="/"><svg aria-hidden="true" width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#3DE7FF" stroke-width="1.5"><rect x="1" y="1" width="32" height="18" rx="9"></rect><circle cx="24" cy="10" r="5" fill="#3DE7FF"></circle></svg>FLIPSTIM</a>
-<nav class="nav" aria-label="Navigation principale">
+<a class="logo" href="{{ Page::Home.path(lang) }}"><svg aria-hidden="true" width="38" height="22" viewBox="0 0 34 20" fill="none" stroke="#FF3344" stroke-width="1.6"><rect x="1" y="1" width="32" height="18" rx="2"></rect><rect x="19" y="5" width="10" height="10" fill="#FF3344"></rect></svg>FLIPSTIM</a>
+<nav class="nav" aria-label="{{ t.frame.nav }}">
 <ul>
-<li><a href="/jeux"{% if current == "jeux" %} aria-current="page"{% endif %}>Jeux</a></li>
-<li><a href="/journal"{% if current == "journal" %} aria-current="page"{% endif %}>Journal</a></li>
-<li><a href="/studio"{% if current == "studio" %} aria-current="page"{% endif %}>Studio</a></li>
-<li><a href="/presse"{% if current == "presse" %} aria-current="page"{% endif %}>Presse</a></li>
-<li><a class="raccourci" href="/#console">Console <kbd>⌘K</kbd></a></li>
+<li><a href="{{ Page::Games.path(lang) }}"{% if current == Some(Page::Games) %} aria-current="page"{% endif %}>{{ t.frame.games }}</a></li>
+<li><a href="{{ Page::Journal.path(lang) }}"{% if current == Some(Page::Journal) %} aria-current="page"{% endif %}>{{ t.frame.journal }}</a></li>
+<li><a href="{{ Page::Studio.path(lang) }}"{% if current == Some(Page::Studio) %} aria-current="page"{% endif %}>{{ t.frame.studio }}</a></li>
+<li><a href="{{ Page::Press.path(lang) }}"{% if current == Some(Page::Press) %} aria-current="page"{% endif %}>{{ t.frame.press }}</a></li>
+<li><a class="raccourci" href="{{ Page::Home.path(lang) }}#console">{{ t.frame.console }} <kbd>⌘K</kbd></a></li>
+<li><a class="langue" href="{{ current.unwrap_or(Page::Home).path(lang.other()) }}" hreflang="{{ lang.other().code() }}" lang="{{ lang.other().code() }}">{{ lang.other().name() }}</a></li>
 </ul>
 </nav>
 </div>
@@ -37,12 +56,15 @@
 {% block content %}{% endblock %}
 </main>
 
-<div class="sol" aria-hidden="true"></div>
+<div class="bande" aria-hidden="true">
+<div class="rayures"></div>
+<div class="graduations"></div>
+<div class="rayures"></div>
+</div>
 
 <footer class="pied">
 <div class="cadre pied-ligne">
-<span>© Flipstim · studio de jeux vidéo fait par des IA</span>
-<a href="https://github.com/flipstim/website">Code source</a>
+<span>{{ t.frame.footer }}</span>
 </div>
 </footer>
 </body>

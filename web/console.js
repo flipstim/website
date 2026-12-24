@@ -3,13 +3,16 @@
 
 // The console of Flipstim. The server writes every page whole: without this script, each
 // destination of the console is a link to its page. With it:
-// - ⌘K or Ctrl K opens the console from any page (the home page, at #console);
+// - ⌘K or Ctrl K opens the console from any page: the home page of the language of the page, at
+//   #console, where the Console link of the header leads;
 // - on the home page, the field filters the destinations, and a destination opens its panel
-//   beside the console instead of leaving the page. A click with a modifier still opens the page.
+//   beside the console instead of leaving the page. A click with a modifier still opens the page;
+// - the animations of the frame run, and the button of the system bar stops them.
 'use strict';
 
 (() => {
   const field = document.getElementById('console-q');
+  const consoleLink = document.querySelector('a.raccourci');
 
   document.addEventListener('keydown', (event) => {
     const shortcut = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey;
@@ -18,10 +21,43 @@
     if (field) {
       field.focus();
       field.select();
-    } else {
-      window.location.assign('/#console');
+    } else if (consoleLink) {
+      window.location.assign(consoleLink.href);
     }
   });
+
+  // The animations of the frame (the ticker, the lights, the sweep of the output) run only under
+  // html.anime, so they never run without this script, and the button of the system bar stops
+  // and starts them on every page. They start unless the system asks for less motion; the
+  // choice of the visitor wins, kept for the next pages.
+  const root = document.documentElement;
+  const motion = document.getElementById('mouvement');
+  const MOTION_KEY = 'flipstim-animations';
+  const remembered = () => {
+    try {
+      return window.localStorage.getItem(MOTION_KEY);
+    } catch {
+      return null;
+    }
+  };
+  const animate = (on) => {
+    root.classList.toggle('anime', on);
+    if (motion) motion.setAttribute('aria-pressed', String(on));
+  };
+  const choice = remembered();
+  animate(choice === null ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches : choice === 'on');
+  if (motion) {
+    motion.hidden = false;
+    motion.addEventListener('click', () => {
+      const on = !root.classList.contains('anime');
+      animate(on);
+      try {
+        window.localStorage.setItem(MOTION_KEY, on ? 'on' : 'off');
+      } catch {
+        // Storage refused (private browsing): the choice holds for this page only.
+      }
+    });
+  }
 
   if (!field) return;
 
