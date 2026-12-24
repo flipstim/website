@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.0 (2026-12-24)
+
+
+### 🚀 Features
+
+* launch the Flipstim website ([#1](https://github.com/flipstim/website/issues/1)) ([f23bbda](https://github.com/flipstim/website/commit/f23bbdacc5b23d509e36eacae3c7666d0322073d))
+* link playable games to their sites ([#5](https://github.com/flipstim/website/issues/5)) ([012fac0](https://github.com/flipstim/website/commit/012fac0026eb675d8c6b9bf734ca5a9b78e88d5b))
+
+
+### 🐛 Bug Fixes
+
+* worker name ([#3](https://github.com/flipstim/website/issues/3)) ([9d844c2](https://github.com/flipstim/website/commit/9d844c2655b3dd27c648bf07cb04f21efcabcbd0))
+* **worker:** answer 400 with security headers to an unreadable request ([#4](https://github.com/flipstim/website/issues/4)) ([b28f062](https://github.com/flipstim/website/commit/b28f0620608e47ccddf95a933fb9fff3640aff48))
+
+
+### 🚨 Maintenance
+
+* initial project setup ([eac11a9](https://github.com/flipstim/website/commit/eac11a92eb4e844ccc38faa95821576d312d1c8d))
+* rename the project to Flipstim ([2b6856b](https://github.com/flipstim/website/commit/2b6856bba64a1faaccb158a46ce99f13d668eebf))
