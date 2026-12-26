@@ -33,8 +33,8 @@
 <div class="rayures"></div>
 <div class="defilement-fenetre">
 <div class="defilement-piste">
-<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
-<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang, versions) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
+<span>Flipstim // {{ t.frame.ticker }} // {% for game in crate::content::GAMES %}{{ game.title }} · {{ game.status(lang, versions) }} // {% endfor %}{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %} //</span>
 </div>
 </div>
 <div class="rayures"></div>

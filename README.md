@@ -35,6 +35,21 @@ The build machine has no Rust toolchain. `hack/worker-build.sh`, also the `build
 installs rustup when `cargo` is missing, then the toolchain of `rust-toolchain.toml` with its `wasm32` target, and
 builds the Worker into `build/` with `worker-build`.
 
+## Game versions
+
+The Worker reads the version of each playable game from the latest release of its GitHub repository
+(`src/releases.rs`), and keeps it five minutes. A new release of a game shows on the site within about ten minutes,
+the browser cache of a page included, without a new deploy.
+When GitHub does not answer, a game keeps the version read before, or else the one written in `src/content.rs`.
+The local server (`make run`) always shows the versions of `src/content.rs`.
+
+Without a token, GitHub answers 60 requests an hour to an address that Workers share. Give the Worker a token to
+read the releases reliably: a fine-grained token with read-only access to public repositories, and no permission.
+
+```bash
+npx wrangler secret put GITHUB_TOKEN
+```
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.

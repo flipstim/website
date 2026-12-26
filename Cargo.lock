@@ -179,6 +179,8 @@ version = "0.1.0"
 dependencies = [
  "askama",
  "axum",
+ "futures-util",
+ "serde_json",
  "tokio",
  "tower",
  "tower-service",
