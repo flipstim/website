@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/flipstim/website/compare/flipstim-v0.1.0...flipstim-v0.2.0) (2026-12-26)
+
+
+### 🚀 Features
+
+* add the F-notch logo and an iOS home screen icon ([#6](https://github.com/flipstim/website/issues/6)) ([cebfce7](https://github.com/flipstim/website/commit/cebfce7f83f7fc0e8958c9f48bb5b3afa7fc3492))
+* read the game versions from their GitHub releases ([#8](https://github.com/flipstim/website/issues/8)) ([92404de](https://github.com/flipstim/website/commit/92404def5ba08c4f1f5829a661f29d735737abf9))
+
 ## 0.1.0 (2026-12-24)
 
 
