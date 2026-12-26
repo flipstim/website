@@ -91,6 +91,13 @@ install-tools: ## Install development tools
 	rustup component add rustfmt clippy
 	cargo install cargo-audit cargo-outdated cargo-watch cargo-tarpaulin
 
+##@ Assets
+
+.PHONY: icons
+icons: ## Draw the iOS icon from its SVG (requires rsvg-convert and ImageMagick)
+	rsvg-convert -w 180 -h 180 assets/logo/apple-touch-icon.svg \
+		| magick png:- -background '#090A0C' -alpha remove -alpha off -strip PNG24:assets/logo/apple-touch-icon.png
+
 ##@ Git
 
 .PHONY: pre-commit

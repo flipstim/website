@@ -384,6 +384,7 @@ async fn the_files_answer_with_their_type() {
         ("/console.js", "text/javascript; charset=utf-8"),
         ("/logo.svg", "image/svg+xml"),
         ("/favicon.svg", "image/svg+xml"),
+        ("/apple-touch-icon.png", "image/png"),
     ] {
         let (status, headers, body) = get(path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
@@ -395,6 +396,43 @@ async fn the_files_answer_with_their_type() {
         assert!(!body.is_empty(), "{path}");
         assert_security_headers(path, &headers);
     }
+}
+
+/// iOS ignores the SVG favicon: every page names the PNG icon of the home screen and the label
+/// under it, and that icon is a 180 × 180 PNG without transparency, which iOS would paint black.
+#[tokio::test]
+async fn every_page_gives_ios_its_home_screen_icon() {
+    let paths = PAGES
+        .iter()
+        .map(|(path, _, _)| *path)
+        .chain(["/nulle-part"]);
+    for path in paths {
+        let (_, _, html) = page(path).await;
+        assert!(
+            html.contains(r#"<link rel="apple-touch-icon" href="/apple-touch-icon.png">"#),
+            "{path}: no iOS icon"
+        );
+        assert!(
+            html.contains(r#"<meta name="apple-mobile-web-app-title" content="Flipstim">"#),
+            "{path}: no label for the home screen"
+        );
+    }
+    let (_, headers, png) = get("/apple-touch-icon.png").await;
+    assert_eq!(
+        header_of(&headers, &header::CACHE_CONTROL),
+        "public, max-age=86400"
+    );
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"), "not a PNG");
+    // The IHDR chunk follows the signature: its length and its name, then the width, the height,
+    // the bit depth and the colour type, 2 for RGB without alpha.
+    assert_eq!(&png[12..16], b"IHDR");
+    let size = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().expect("four bytes"));
+    assert_eq!(
+        (size(16), size(20)),
+        (180, 180),
+        "the icon should be 180 × 180"
+    );
+    assert_eq!(png[25], 2, "the icon should be RGB, without alpha");
 }
 
 /// Every font the style sheet names is served, as a font kept a year.

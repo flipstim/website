@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The files embedded in the binary and their routes: the style sheet, the script of the console,
-//! the logos and the fonts.
+//! the logos, the icon of the iOS home screen and the fonts.
 use axum::{
     extract::Path,
     http::{HeaderName, StatusCode, header},
@@ -64,6 +64,21 @@ pub(crate) async fn favicon() -> File<&'static str> {
         "image/svg+xml",
         CACHE_DAY,
         include_str!("../assets/logo/favicon.svg"),
+    )
+}
+
+/// GET /apple-touch-icon.png: the icon of the site on an iOS home screen. iOS ignores the SVG
+/// favicon: without this PNG it draws the first letter of the title on a plain tile. The PNG is
+/// opaque, since iOS paints transparent pixels black, and square, since iOS rounds the corners
+/// itself. `make icons` draws it from `assets/logo/apple-touch-icon.svg`.
+pub(crate) async fn apple_touch_icon() -> File<&'static [u8]> {
+    let bytes: &'static [u8] = include_bytes!("../assets/logo/apple-touch-icon.png");
+    (
+        [
+            (header::CONTENT_TYPE, "image/png"),
+            (header::CACHE_CONTROL, CACHE_DAY),
+        ],
+        bytes,
     )
 }
 
