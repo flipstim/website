@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 100 100">
+<!-- The source of apple-touch-icon.png, which `make icons` draws: opaque and square, since iOS
+     paints transparent pixels black and rounds the corners itself. Keep the mark inside the
+     middle 72 %, clear of that rounding. -->
+<rect width="100" height="100" fill="#090A0C"/>
+<polygon points="14,14 76,14 86,24 86,86 24,86 14,76" fill="none" stroke="#F2EEE6" stroke-opacity="0.4" stroke-width="1.5"/>
+<path fill="#FF3344" transform="translate(30 22)" d="M0 0H34L42 8V14H14V24H32V36H14V56H8L0 48Z"/>
+</svg>

@@ -21,6 +21,7 @@ make test         # router tests
 make worker-dev   # the Cloudflare Worker, locally, http://localhost:8787
 make worker-check # builds the Worker without deploying it
 make deploy       # deploys the Worker to Cloudflare
+make icons        # draws the iOS icon from assets/logo/apple-touch-icon.svg
 ```
 
 ## Deploy

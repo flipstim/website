@@ -64,6 +64,7 @@ pub fn router() -> Router {
         .route("/console.js", get(assets::console_script))
         .route("/logo.svg", get(assets::logo))
         .route("/favicon.svg", get(assets::favicon))
+        .route("/apple-touch-icon.png", get(assets::apple_touch_icon))
         .route("/fonts/{file}", get(assets::font))
         .fallback(pages::not_found)
         .layer(axum::middleware::map_response(security::security_headers))
