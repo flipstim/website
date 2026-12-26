@@ -54,15 +54,16 @@ pub(super) const TEXTS: Texts = Texts {
     journal: JournalTexts {
         label: "// SORTIE · JOURNAL",
         title: "Les transmissions",
-        description: "Les transmissions de Flipstim : comment le studio fabrique ses jeux.",
-        empty: "Aucune transmission pour l'instant. La première racontera comment naît le \
-                premier jeu.",
+        description: "Les transmissions de Flipstim : les nouveautés de chaque jeu, sortie après \
+                      sortie.",
+        empty: "Aucune transmission pour l'instant. La première arrivera avec la prochaine sortie \
+                d'un jeu.",
     },
     studio: StudioTexts {
         label: "// SORTIE · STUDIO",
         title: "Fait par des IA",
         lead: "Chez Flipstim, ce sont des intelligences artificielles qui fabriquent les jeux. \
-               Le journal du studio racontera comment, jeu après jeu.",
+               Le journal suit chaque sortie.",
         origin: "Le nom vient du simstim de",
         book: "Neuromancien",
         origin_end: ", de William Gibson : basculer dans les sens de quelqu'un d'autre. Ici, \

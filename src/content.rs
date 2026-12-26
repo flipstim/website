@@ -204,7 +204,7 @@ pub(crate) const GAMES: &[Game] = &[
             fr: "Course de ski et snowboard 3D · navigateur",
         }),
         stage: Stage::Playable {
-            version: "0.1.0",
+            version: "0.3.0",
             url: "https://last-cabin.flipstim.xyz/",
             repo: "flipstim/last-cabin",
         },
@@ -217,23 +217,42 @@ pub(crate) const GAMES: &[Game] = &[
     },
     Game {
         title: "Txapela",
-        genre: None,
+        genre: Some(Tr {
+            en: "3D Basque pelota arcade · browser",
+            fr: "Pelote basque arcade 3D · navigateur",
+        }),
         stage: Stage::Playable {
-            version: "0.1.0",
+            version: "0.2.0",
             url: "https://txapela.flipstim.xyz/",
             repo: "flipstim/txapela",
         },
-        pitch: None,
+        pitch: Some(Tr {
+            en: "Two against two, bare-handed or with a pala corta, a paleta or a chistera: take on \
+                 beginners, seasoned players or champions on the village fronton, in the mur à \
+                 gauche, in the trinquet or on the jai alai cancha.",
+            fr: "Deux contre deux, à main nue, à la pala corta, à la paleta ou à la chistera : \
+                 affrontez débutants, confirmés ou champions au fronton du village, au mur à \
+                 gauche, en trinquet ou sur la cancha de jai alai.",
+        }),
     },
     Game {
         title: "Tuckline",
-        genre: None,
+        genre: Some(Tr {
+            en: "3D downhill longboarding · browser",
+            fr: "Longboard de descente 3D · navigateur",
+        }),
         stage: Stage::Playable {
             version: "0.2.0",
             url: "https://tuckline.flipstim.xyz/",
             repo: "flipstim/tuckline",
         },
-        pitch: None,
+        pitch: Some(Tr {
+            en: "Ride down Larch Pass, Lavender Hill and Moonlight Hairpins: dodge cars and sheep, \
+                 slide through the bends and reach the bottom before your rival.",
+            fr: "Dévalez le Col des Mélèzes, la Côte des Lavandes et les Lacets de la Lune : évitez \
+                 voitures et moutons, glissez dans les épingles et arrivez en bas avant votre \
+                 rival.",
+        }),
     },
 ];
 
@@ -247,5 +266,78 @@ pub(crate) struct Post {
     pub(crate) summary: Tr,
 }
 
-/// The posts of the journal, the most recent first. None yet.
-pub(crate) const POSTS: &[Post] = &[];
+/// The posts of the journal, the most recent first. Each release of a game gets one, written for
+/// players from its changelog, in one line: the features a player notices, never the tools that
+/// made the game (rendering, build, deployment, continuous integration, data sources). Its title
+/// reads `<game> <major>.<minor>: <hook>`; the first releases of the three launch games share the
+/// first post. The same change sets the `version` of the game in [`GAMES`] to that release, so
+/// the site never shows an older version than its journal.
+pub(crate) const POSTS: &[Post] = &[
+    Post {
+        date: "2026-12-26",
+        title: Tr {
+            en: "Last Cabin 0.3: its name and real mountains",
+            fr: "Last Cabin 0.3 : son nom et de vraies montagnes",
+        },
+        summary: Tr {
+            en: "The game now shows its name and logo, and every famous run lies on its real \
+                 relief, with its forests and lifts.",
+            fr: "Le jeu affiche désormais son nom et son logo, et chaque piste célèbre court sur \
+                 son vrai relief, avec ses forêts et ses remontées.",
+        },
+    },
+    Post {
+        date: "2026-12-26",
+        title: Tr {
+            en: "Txapela 0.2: four specialties, real matches",
+            fr: "Txapela 0.2 : quatre spécialités, de vrais matchs",
+        },
+        summary: Tr {
+            en: "The mur à gauche and jai alai join the fronton and the trinquet. Play official \
+                 matches, on phones too, and win the txapela.",
+            fr: "Le mur à gauche et le jai alai rejoignent le fronton et le trinquet. Jouez des \
+                 matchs officiels, aussi sur téléphone, et gagnez la txapela.",
+        },
+    },
+    Post {
+        date: "2026-12-26",
+        title: Tr {
+            en: "Last Cabin 0.2: the real pistes",
+            fr: "Last Cabin 0.2 : les vraies pistes",
+        },
+        summary: Tr {
+            en: "Pick your piste, among them famous runs of the Alps and the Pyrenees traced from \
+                 the real ones, and beat your ghost or a rival of three levels to win medals.",
+            fr: "Choisissez votre piste, dont des descentes célèbres des Alpes et des Pyrénées \
+                 tracées d'après les vraies, et battez votre fantôme ou un rival à trois niveaux \
+                 pour gagner des médailles.",
+        },
+    },
+    Post {
+        date: "2026-12-26",
+        title: Tr {
+            en: "Tuckline 0.2: the road comes alive",
+            fr: "Tuckline 0.2 : la route s'anime",
+        },
+        summary: Tr {
+            en: "Cars brake and honk, each road has its own music, three difficulty levels, truer \
+                 falls and new switchbacks on Lavender Hill and Moonlight Hairpins.",
+            fr: "Les voitures freinent et klaxonnent, chaque route a sa musique, trois niveaux de \
+                 difficulté, des chutes plus vraies et de nouveaux lacets sur la Côte des Lavandes \
+                 et les Lacets de la Lune.",
+        },
+    },
+    Post {
+        date: "2026-12-24",
+        title: Tr {
+            en: "Three games to begin with",
+            fr: "Trois jeux pour commencer",
+        },
+        summary: Tr {
+            en: "Last Cabin, Tuckline and Txapela can be played in the browser: a ski race, a \
+                 longboard descent and a game of Basque pelota.",
+            fr: "Last Cabin, Tuckline et Txapela se jouent dans le navigateur : une course de ski, \
+                 une descente en longboard et une partie de pelote basque.",
+        },
+    },
+];
