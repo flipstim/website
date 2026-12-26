@@ -3,9 +3,10 @@
 
 //! The routes through `tower::ServiceExt::oneshot`, without a socket: the status, the headers and
 //! what a page holds for a browser without JavaScript, in both languages.
-use crate::content::{DESTINATIONS, GAMES};
+use crate::content::{DESTINATIONS, GAMES, Versions};
 use crate::i18n::Lang;
-use crate::router;
+use crate::{router, router_with};
+use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use tower::ServiceExt as _;
@@ -29,12 +30,18 @@ const PAGES: &[(&str, &str, &str)] = &[
 /// The home page of each language.
 const HOMES: [(&str, Lang); 2] = [("/", Lang::En), ("/fr/", Lang::Fr)];
 
-/// Asks the router for `path` and returns the status, the headers and the body of its answer.
+/// Asks the router of the local server for `path` and returns the status, the headers and the
+/// body of its answer.
 async fn get(path: &str) -> (StatusCode, HeaderMap, Vec<u8>) {
+    get_from(router(), path).await
+}
+
+/// Asks `router` for `path` and returns the status, the headers and the body of its answer.
+async fn get_from(router: Router, path: &str) -> (StatusCode, HeaderMap, Vec<u8>) {
     let request = Request::get(path)
         .body(Body::empty())
         .expect("should build the request");
-    let response = router()
+    let response = router
         .oneshot(request)
         .await
         .expect("the router should answer");
@@ -305,7 +312,7 @@ async fn every_game_shows_on_the_catalogue_and_the_home_page() {
             };
             let mut entry = format!(
                 "<li class=\"{class}\">{title}<span class=\"statut\">{}</span>",
-                game.status(lang)
+                game.status(lang, &Versions::default())
             );
             if let Some(genre) = game.genre {
                 entry.push_str(&format!(
@@ -363,7 +370,11 @@ async fn the_ticker_and_the_readouts_follow_the_games() {
         let (_, _, html) = page(path).await;
         let lang = if *lang == "fr" { Lang::Fr } else { Lang::En };
         for game in GAMES {
-            let fact = format!("{} · {} //", game.title, game.status(lang));
+            let fact = format!(
+                "{} · {} //",
+                game.title,
+                game.status(lang, &Versions::default())
+            );
             assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
         }
     }
@@ -374,6 +385,58 @@ async fn the_ticker_and_the_readouts_follow_the_games() {
             let readout = format!("<dd>{count:02}</dd>");
             assert!(html.contains(&readout), "{home}: no readout {readout}");
         }
+    }
+}
+
+/// The Worker gives the router the latest release of each game on GitHub: the ticker, the
+/// catalogue and the games panel of every page show it instead of the version of the build, in
+/// both languages, the page of an unknown address included. A game GitHub gave no version for
+/// keeps the version of the build.
+#[tokio::test]
+async fn every_page_shows_the_versions_read_from_github() {
+    let tuckline = GAMES
+        .iter()
+        .find(|game| game.title == "Tuckline")
+        .expect("Tuckline should be in the catalogue");
+    let others: Vec<_> = GAMES
+        .iter()
+        .filter(|game| game.title != tuckline.title)
+        .collect();
+    let repo = tuckline.repo().expect("Tuckline should have a repository");
+    let versions = Versions::default().with(repo, "9.8.7".to_owned());
+    let built = Versions::default();
+    let paths = PAGES
+        .iter()
+        .map(|(path, lang, _)| (*path, *lang))
+        .chain([("/nulle-part", "en"), ("/fr/nulle-part", "fr")]);
+    for (path, lang) in paths {
+        let lang = if lang == "fr" { Lang::Fr } else { Lang::En };
+        let (_, _, body) = get_from(router_with(versions.clone()), path).await;
+        let html = String::from_utf8(body).expect("a page should be UTF-8");
+        let read = tuckline.status(lang, &versions);
+        assert!(read.ends_with("v9.8.7"), "{read}");
+        let fact = format!("Tuckline · {read} //");
+        assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
+        let stale = format!("Tuckline · {} //", tuckline.status(lang, &built));
+        assert!(!html.contains(&stale), "{path}: the ticker shows {stale:?}");
+        for game in &others {
+            let fact = format!("{} · {} //", game.title, game.status(lang, &built));
+            assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
+        }
+    }
+    for path in ["/games", "/", "/fr/jeux", "/fr/"] {
+        let lang = if path.starts_with("/fr/") {
+            Lang::Fr
+        } else {
+            Lang::En
+        };
+        let (_, _, body) = get_from(router_with(versions.clone()), path).await;
+        let html = String::from_utf8(body).expect("a page should be UTF-8");
+        let status = format!(
+            "<span class=\"statut\">{}</span>",
+            tuckline.status(lang, &versions)
+        );
+        assert!(html.contains(&status), "{path}: no entry with {status}");
     }
 }
 

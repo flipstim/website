@@ -5,8 +5,13 @@
 //! of its journal, each one in both languages. Nothing here is a placeholder: a game not yet
 //! described shows its title and status only, and the journal says it is empty until its first
 //! post.
+//!
+//! The version of a playable game is the latest release of its GitHub repository, which the
+//! Worker reads at each request ([`Versions`]). The version written here is the one this build
+//! knows: the site shows it when GitHub does not answer, and the local server always does.
 use crate::i18n::{Lang, Page, Tr};
 use std::borrow::Borrow;
+use std::collections::BTreeMap;
 
 /// A destination of the console of the home page. Each one is a page of the site: without the
 /// script of the console, its entry is a plain link to that page.
@@ -97,11 +102,14 @@ pub(crate) enum Stage {
                   be in the works"
     )]
     InTheWorks,
-    /// It can be played, at `version` (`0.1.0`), on its own site at `url`
-    /// (`https://last-cabin.flipstim.xyz/`).
+    /// It can be played on its own site at `url` (`https://last-cabin.flipstim.xyz/`). Its
+    /// version is the latest release of the GitHub repository `repo` (`flipstim/last-cabin`),
+    /// never shown; `version` (`0.1.0`) is the one this build knows, shown when GitHub does not
+    /// answer.
     Playable {
         version: &'static str,
         url: &'static str,
+        repo: &'static str,
     },
 }
 
@@ -131,13 +139,59 @@ impl Game {
         }
     }
 
-    /// Where it stands, in `lang`: `Playable · v0.1.0`, `In the works`.
-    pub(crate) fn status(&self, lang: impl Borrow<Lang>) -> String {
-        let texts = &lang.borrow().texts().games;
+    /// The GitHub repository whose latest release gives its version. `None` while it is in the
+    /// works.
+    #[cfg_attr(
+        not(any(test, target_arch = "wasm32")),
+        expect(dead_code, reason = "only the Worker and the tests read GitHub")
+    )]
+    pub(crate) fn repo(&self) -> Option<&'static str> {
         match self.stage {
-            Stage::Playable { version, .. } => format!("{} · v{version}", texts.playable),
-            Stage::InTheWorks => texts.in_the_works.to_owned(),
+            Stage::Playable { repo, .. } => Some(repo),
+            Stage::InTheWorks => None,
         }
+    }
+
+    /// Its version: the latest release that `versions` holds for it, or else the one this build
+    /// knows. `None` while it is in the works.
+    pub(crate) fn version<'a>(&self, versions: &'a Versions) -> Option<&'a str> {
+        match self.stage {
+            Stage::Playable { version, repo, .. } => Some(versions.of(repo).unwrap_or(version)),
+            Stage::InTheWorks => None,
+        }
+    }
+
+    /// Where it stands, in `lang`, with the versions of `versions`: `Playable · v0.2.0`,
+    /// `In the works`.
+    pub(crate) fn status(&self, lang: impl Borrow<Lang>, versions: &Versions) -> String {
+        let texts = &lang.borrow().texts().games;
+        match self.version(versions) {
+            Some(version) => format!("{} · v{version}", texts.playable),
+            None => texts.in_the_works.to_owned(),
+        }
+    }
+}
+
+/// The latest version of the playable games, by GitHub repository: `flipstim/tuckline` →
+/// `0.2.0`. The Worker fills it from GitHub; it stays empty for the local server and the
+/// router tests, and a game it lacks shows the version this build knows.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Versions(BTreeMap<&'static str, String>);
+
+impl Versions {
+    /// The same versions, with `version` for the game of `repo`.
+    #[cfg_attr(
+        not(any(test, target_arch = "wasm32")),
+        expect(dead_code, reason = "only the Worker and the tests read GitHub")
+    )]
+    pub(crate) fn with(mut self, repo: &'static str, version: String) -> Self {
+        self.0.insert(repo, version);
+        self
+    }
+
+    /// The latest version of the game of `repo`, when it is known.
+    pub(crate) fn of(&self, repo: &str) -> Option<&str> {
+        self.0.get(repo).map(String::as_str)
     }
 }
 
@@ -152,6 +206,7 @@ pub(crate) const GAMES: &[Game] = &[
         stage: Stage::Playable {
             version: "0.1.0",
             url: "https://last-cabin.flipstim.xyz/",
+            repo: "flipstim/last-cabin",
         },
         pitch: Some(Tr {
             en: "Inès on skis or Marius on a snowboard: race down the piste at golden hour, pass \
@@ -166,6 +221,7 @@ pub(crate) const GAMES: &[Game] = &[
         stage: Stage::Playable {
             version: "0.1.0",
             url: "https://txapela.flipstim.xyz/",
+            repo: "flipstim/txapela",
         },
         pitch: None,
     },
@@ -173,8 +229,9 @@ pub(crate) const GAMES: &[Game] = &[
         title: "Tuckline",
         genre: None,
         stage: Stage::Playable {
-            version: "0.1.0",
+            version: "0.2.0",
             url: "https://tuckline.flipstim.xyz/",
+            repo: "flipstim/tuckline",
         },
         pitch: None,
     },

@@ -10,10 +10,15 @@
 //! filter of the console.
 //!
 //! The site speaks English at its root and French under `/fr/` (see [`i18n`]).
+//!
+//! The Worker reads the version of each game from GitHub before it routes a request (see
+//! [`releases`]) and gives it to the router; the local server shows the versions of the build.
 mod assets;
 mod content;
 mod i18n;
 mod pages;
+#[cfg(any(test, target_arch = "wasm32"))]
+mod releases;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod router_tests;
 mod security;
@@ -22,11 +27,24 @@ mod worker;
 
 use axum::{
     Router,
+    extract::State,
     http::{StatusCode, header},
     response::{IntoResponse, Redirect, Response},
     routing::get,
 };
+use content::Versions;
 use i18n::{Lang, Page};
+use std::sync::Arc;
+
+/// Writes `message` to the log: standard error for the local server, the console of the Worker
+/// in Cloudflare, which its logs keep.
+pub(crate) fn log_error(message: &str) {
+    #[cfg(not(target_arch = "wasm32"))]
+    eprintln!("{message}");
+    // `::worker`: the crate of the Worker, not the module `worker` of this crate.
+    #[cfg(target_arch = "wasm32")]
+    ::worker::console_error!("{message}");
+}
 
 /// The answer to a request the router never sees because its address is not a valid URI, such as
 /// a path with a raw `<`: a plain 400, never kept, with the security headers of every other
@@ -42,15 +60,24 @@ pub async fn bad_request() -> Response {
     security::security_headers(response).await
 }
 
-/// The routes of the site: every page in every language, the files they load, and a page for any
-/// other address.
+/// The routes of the site, each game at the version this build knows. The local server serves
+/// them.
 pub fn router() -> Router {
+    router_with(Versions::default())
+}
+
+/// The routes of the site: every page in every language, the files they load, and a page for any
+/// other address. The pages show the games at `versions`, or at the version the build knows for a
+/// game `versions` lacks.
+pub(crate) fn router_with(versions: Versions) -> Router {
     let mut router = Router::new();
     for lang in Lang::ALL {
         for page in Page::ALL {
             router = router.route(
                 page.path(lang),
-                get(move || async move { pages::page(page, lang) }),
+                get(move |State(versions): State<Arc<Versions>>| async move {
+                    pages::page(page, lang, &versions)
+                }),
             );
         }
     }
@@ -68,4 +95,5 @@ pub fn router() -> Router {
         .route("/fonts/{file}", get(assets::font))
         .fallback(pages::not_found)
         .layer(axum::middleware::map_response(security::security_headers))
+        .with_state(Arc::new(versions))
 }
