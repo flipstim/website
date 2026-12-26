@@ -228,11 +228,11 @@ pub(crate) const GAMES: &[Game] = &[
         },
         pitch: Some(Tr {
             en: "Two against two, bare-handed or with a pala corta, a paleta or a chistera: take on \
-                 beginners, seasoned players or champions on the village fronton, in the trinquet \
-                 or on the jai alai cancha.",
+                 beginners, seasoned players or champions on the village fronton, in the mur à \
+                 gauche, in the trinquet or on the jai alai cancha.",
             fr: "Deux contre deux, à main nue, à la pala corta, à la paleta ou à la chistera : \
-                 affrontez débutants, confirmés ou champions au fronton du village, en trinquet ou \
-                 sur la cancha de jai alai.",
+                 affrontez débutants, confirmés ou champions au fronton du village, au mur à \
+                 gauche, en trinquet ou sur la cancha de jai alai.",
         }),
     },
     Game {
