@@ -217,23 +217,42 @@ pub(crate) const GAMES: &[Game] = &[
     },
     Game {
         title: "Txapela",
-        genre: None,
+        genre: Some(Tr {
+            en: "3D Basque pelota arcade · browser",
+            fr: "Pelote basque arcade 3D · navigateur",
+        }),
         stage: Stage::Playable {
             version: "0.1.0",
             url: "https://txapela.flipstim.xyz/",
             repo: "flipstim/txapela",
         },
-        pitch: None,
+        pitch: Some(Tr {
+            en: "Two against two, bare-handed or with a pala corta, a paleta or a chistera: take on \
+                 beginners, seasoned players or champions on the village fronton, in the trinquet \
+                 or on the jai alai cancha.",
+            fr: "Deux contre deux, à main nue, à la pala corta, à la paleta ou à la chistera : \
+                 affrontez débutants, confirmés ou champions au fronton du village, en trinquet ou \
+                 sur la cancha de jai alai.",
+        }),
     },
     Game {
         title: "Tuckline",
-        genre: None,
+        genre: Some(Tr {
+            en: "3D downhill longboarding · browser",
+            fr: "Longboard de descente 3D · navigateur",
+        }),
         stage: Stage::Playable {
             version: "0.2.0",
             url: "https://tuckline.flipstim.xyz/",
             repo: "flipstim/tuckline",
         },
-        pitch: None,
+        pitch: Some(Tr {
+            en: "Ride down Larch Pass, Lavender Hill and Moonlight Hairpins: dodge cars and sheep, \
+                 slide through the bends and reach the bottom before your rival.",
+            fr: "Dévalez le Col des Mélèzes, la Côte des Lavandes et les Lacets de la Lune : évitez \
+                 voitures et moutons, glissez dans les épingles et arrivez en bas avant votre \
+                 rival.",
+        }),
     },
 ];
 
