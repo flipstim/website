@@ -74,16 +74,6 @@ struct StudioPage<'a> {
     versions: &'a Versions,
 }
 
-/// The press page.
-#[derive(Template)]
-#[template(path = "press.html")]
-struct PressPage<'a> {
-    lang: Lang,
-    t: &'static Texts,
-    current: Option<Page>,
-    versions: &'a Versions,
-}
-
 /// The page of an address the site does not know. `current` is `None`: no entry of the
 /// navigation is marked, and the switcher leads to the home page of the other language.
 #[derive(Template)]
@@ -149,16 +139,6 @@ pub(crate) fn page(page: Page, lang: Lang, versions: &Versions) -> Response {
         ),
         Page::Studio => render(
             &StudioPage {
-                lang,
-                t,
-                current,
-                versions,
-            },
-            StatusCode::OK,
-            CACHE_PAGE,
-        ),
-        Page::Press => render(
-            &PressPage {
                 lang,
                 t,
                 current,

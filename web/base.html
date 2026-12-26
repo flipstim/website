@@ -46,7 +46,6 @@
 <li><a href="{{ Page::Games.path(lang) }}"{% if current == Some(Page::Games) %} aria-current="page"{% endif %}>{{ t.frame.games }}</a></li>
 <li><a href="{{ Page::Journal.path(lang) }}"{% if current == Some(Page::Journal) %} aria-current="page"{% endif %}>{{ t.frame.journal }}</a></li>
 <li><a href="{{ Page::Studio.path(lang) }}"{% if current == Some(Page::Studio) %} aria-current="page"{% endif %}>{{ t.frame.studio }}</a></li>
-<li><a href="{{ Page::Press.path(lang) }}"{% if current == Some(Page::Press) %} aria-current="page"{% endif %}>{{ t.frame.press }}</a></li>
 <li><a class="raccourci" href="{{ Page::Home.path(lang) }}#console">{{ t.frame.console }} <kbd>⌘K</kbd></a></li>
 <li><a class="langue" href="{{ current.unwrap_or(Page::Home).path(lang.other()) }}" hreflang="{{ lang.other().code() }}" lang="{{ lang.other().code() }}">{{ lang.other().name() }}</a></li>
 </ul>
