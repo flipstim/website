@@ -11,7 +11,7 @@ name = "flipstim"
 publish = false
 repository = "https://github.com/flipstim/website"
 rust-version = "1.91"
-version = "0.2.0"
+version = "0.3.0"
 
 [lib]
 bench = false

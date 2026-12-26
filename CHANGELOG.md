@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/flipstim/website/compare/flipstim-v0.2.0...flipstim-v0.3.0) (2026-12-26)
+
+
+### 🚀 Features
+
+* describe the games and add the first journal transmissions ([#10](https://github.com/flipstim/website/issues/10)) ([3b89cc1](https://github.com/flipstim/website/commit/3b89cc1c9bca1e048df2b822dfd0e99c04597dd6))
+* drop the press page and offer the logo on the studio page ([#11](https://github.com/flipstim/website/issues/11)) ([39a0c73](https://github.com/flipstim/website/commit/39a0c73dd68c89750f8d8c0d758781fd374b10a5))
+
 ## [0.2.0](https://github.com/flipstim/website/compare/flipstim-v0.1.0...flipstim-v0.2.0) (2026-12-26)
 
 
