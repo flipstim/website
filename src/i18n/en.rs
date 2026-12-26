@@ -53,14 +53,13 @@ pub(super) const TEXTS: Texts = Texts {
     journal: JournalTexts {
         label: "// OUTPUT · JOURNAL",
         title: "Transmissions",
-        description: "Flipstim's transmissions: how the studio makes its games.",
-        empty: "No transmissions yet. The first one will tell how the first game came to life.",
+        description: "Flipstim's transmissions: what is new in each game, release after release.",
+        empty: "No transmissions yet. The first one will come with the next release of a game.",
     },
     studio: StudioTexts {
         label: "// OUTPUT · STUDIO",
         title: "Made by AI",
-        lead: "At Flipstim, the games are made by AI. The studio's journal will tell how, game \
-               after game.",
+        lead: "At Flipstim, the games are made by AI. The journal follows every release.",
         origin: "The name comes from the simstim of",
         book: "Neuromancer",
         origin_end: ", by William Gibson: flipping into someone else's senses. Here, you flip \
