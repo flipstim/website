@@ -73,18 +73,11 @@ pub(crate) enum Page {
     Games,
     Journal,
     Studio,
-    Press,
 }
 
 impl Page {
     /// Every page of the site.
-    pub(crate) const ALL: [Self; 5] = [
-        Self::Home,
-        Self::Games,
-        Self::Journal,
-        Self::Studio,
-        Self::Press,
-    ];
+    pub(crate) const ALL: [Self; 4] = [Self::Home, Self::Games, Self::Journal, Self::Studio];
 
     /// The address of the page in `lang`.
     pub(crate) fn path(self, lang: impl Borrow<Lang>) -> &'static str {
@@ -93,12 +86,10 @@ impl Page {
             (Self::Games, Lang::En) => "/games",
             (Self::Journal, Lang::En) => "/journal",
             (Self::Studio, Lang::En) => "/studio",
-            (Self::Press, Lang::En) => "/press",
             (Self::Home, Lang::Fr) => "/fr/",
             (Self::Games, Lang::Fr) => "/fr/jeux",
             (Self::Journal, Lang::Fr) => "/fr/journal",
             (Self::Studio, Lang::Fr) => "/fr/studio",
-            (Self::Press, Lang::Fr) => "/fr/presse",
         }
     }
 }
@@ -129,7 +120,6 @@ pub(crate) struct Texts {
     pub(crate) games: GamesTexts,
     pub(crate) journal: JournalTexts,
     pub(crate) studio: StudioTexts,
-    pub(crate) press: PressTexts,
     pub(crate) not_found: NotFoundTexts,
 }
 
@@ -146,7 +136,6 @@ pub(crate) struct FrameTexts {
     pub(crate) games: &'static str,
     pub(crate) journal: &'static str,
     pub(crate) studio: &'static str,
-    pub(crate) press: &'static str,
     pub(crate) console: &'static str,
     /// The line of the footer.
     pub(crate) footer: &'static str,
@@ -186,7 +175,6 @@ pub(crate) struct HomeTexts {
     pub(crate) all_games: &'static str,
     pub(crate) all_journal: &'static str,
     pub(crate) read_more: &'static str,
-    pub(crate) press_page: &'static str,
 }
 
 /// The games: their page and their panel of the home page.
@@ -221,15 +209,9 @@ pub(crate) struct StudioTexts {
     pub(crate) origin: &'static str,
     pub(crate) book: &'static str,
     pub(crate) origin_end: &'static str,
-    pub(crate) read_journal: &'static str,
-}
-
-/// The press kit: its page and its panel of the home page.
-pub(crate) struct PressTexts {
-    pub(crate) label: &'static str,
-    pub(crate) title: &'static str,
-    pub(crate) lead: &'static str,
+    /// The button that downloads the logo of the studio.
     pub(crate) download: &'static str,
+    pub(crate) read_journal: &'static str,
 }
 
 /// The page of an unknown address.

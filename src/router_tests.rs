@@ -19,12 +19,10 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/games", "en", "Games"),
     ("/journal", "en", "Transmissions"),
     ("/studio", "en", "Made by AI"),
-    ("/press", "en", "Press kit"),
     ("/fr/", "fr", "Basculez dans d&#39;autres sens."),
     ("/fr/jeux", "fr", "Les jeux"),
     ("/fr/journal", "fr", "Les transmissions"),
     ("/fr/studio", "fr", "Fait par des IA"),
-    ("/fr/presse", "fr", "Kit presse"),
 ];
 
 /// The home page of each language.
@@ -162,6 +160,30 @@ async fn the_french_root_leads_to_the_french_home_page() {
     assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
     assert_eq!(header_of(&headers, &header::LOCATION), "/fr/");
     assert_security_headers("/fr", &headers);
+}
+
+/// The press page is gone and its logo is on the studio page: its addresses, in both languages,
+/// lead there for good.
+#[tokio::test]
+async fn the_press_page_leads_to_the_studio_page() {
+    for (old, new) in [("/press", "/studio"), ("/fr/presse", "/fr/studio")] {
+        let (status, headers, _) = get(old).await;
+        assert_eq!(status, StatusCode::PERMANENT_REDIRECT, "{old}");
+        assert_eq!(header_of(&headers, &header::LOCATION), new, "{old}");
+        assert_security_headers(old, &headers);
+    }
+}
+
+/// The studio page offers the logo of the studio, in both languages.
+#[tokio::test]
+async fn the_studio_page_offers_the_logo() {
+    for path in ["/studio", "/fr/studio"] {
+        let (_, _, html) = page(path).await;
+        assert!(
+            html.contains("<a class=\"bouton\" href=\"/logo.svg\" download=\"flipstim.svg\">"),
+            "{path}: no logo to download"
+        );
+    }
 }
 
 /// An unknown address answers a 404 in the language of the address, never kept, whose switcher
@@ -532,8 +554,8 @@ async fn the_navigation_marks_the_current_page() {
             "<a href=\"/journal\" aria-current=\"page\">Journal</a>",
         ),
         (
-            "/fr/presse",
-            "<a href=\"/fr/presse\" aria-current=\"page\">Presse</a>",
+            "/fr/studio",
+            "<a href=\"/fr/studio\" aria-current=\"page\">Studio</a>",
         ),
     ] {
         let (_, _, html) = page(path).await;

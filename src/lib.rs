@@ -87,6 +87,15 @@ pub(crate) fn router_with(versions: Versions) -> Router {
             "/fr",
             get(|| async { Redirect::permanent(Page::Home.path(Lang::Fr)) }),
         )
+        // The press page is gone and its logo is on the studio page: its addresses lead there.
+        .route(
+            "/press",
+            get(|| async { Redirect::permanent(Page::Studio.path(Lang::En)) }),
+        )
+        .route(
+            "/fr/presse",
+            get(|| async { Redirect::permanent(Page::Studio.path(Lang::Fr)) }),
+        )
         .route("/style.css", get(assets::style))
         .route("/console.js", get(assets::console_script))
         .route("/logo.svg", get(assets::logo))

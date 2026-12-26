@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The texts of the pages in French, under `/fr/`.
-use super::{
-    FrameTexts, GamesTexts, HomeTexts, JournalTexts, NotFoundTexts, PressTexts, StudioTexts, Texts,
-};
+use super::{FrameTexts, GamesTexts, HomeTexts, JournalTexts, NotFoundTexts, StudioTexts, Texts};
 
 pub(super) const TEXTS: Texts = Texts {
     frame: FrameTexts {
@@ -15,7 +13,6 @@ pub(super) const TEXTS: Texts = Texts {
         games: "Jeux",
         journal: "Journal",
         studio: "Studio",
-        press: "Presse",
         console: "Console",
         footer: "© Flipstim · studio de jeux vidéo fait par des IA",
         ticker: "Studio de jeux vidéo fait par des IA",
@@ -30,7 +27,7 @@ pub(super) const TEXTS: Texts = Texts {
         count_languages: "Langues",
         console_title: "Sélection de cible // console",
         prompt: "Où voulez-vous basculer ?",
-        placeholder: "Tapez : jeux, journal, presse…",
+        placeholder: "Tapez : jeux, journal, studio…",
         no_match: "Aucune destination. Essayez « jeux ».",
         tip: "Astuce :",
         tip_or: "ou",
@@ -39,7 +36,6 @@ pub(super) const TEXTS: Texts = Texts {
         all_games: "Tout le catalogue →",
         all_journal: "Tout le journal →",
         read_more: "Lire la suite →",
-        press_page: "Page presse →",
     },
     games: GamesTexts {
         label: "// SORTIE · JEUX",
@@ -68,14 +64,8 @@ pub(super) const TEXTS: Texts = Texts {
         book: "Neuromancien",
         origin_end: ", de William Gibson : basculer dans les sens de quelqu'un d'autre. Ici, \
                      on bascule dans les jeux qu'imaginent des machines.",
-        read_journal: "Lire le journal →",
-    },
-    press: PressTexts {
-        label: "// SORTIE · PRESSE",
-        title: "Kit presse",
-        lead: "Le kit presse, avec les visuels et la fiche de chaque jeu, sortira avec le \
-               premier jeu. Le logo est déjà là.",
         download: "Télécharger le logo (SVG)",
+        read_journal: "Lire le journal →",
     },
     not_found: NotFoundTexts {
         label: "// ERREUR 404",

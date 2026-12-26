@@ -77,19 +77,6 @@ pub(crate) const DESTINATIONS: &[Destination] = &[
             fr: "Fait par des IA",
         },
     },
-    Destination {
-        id: "press",
-        number: "04",
-        page: Page::Press,
-        label: Tr {
-            en: "Press",
-            fr: "Presse",
-        },
-        hint: Tr {
-            en: "Press kit",
-            fr: "Kit presse",
-        },
-    },
 ];
 
 /// Where a game stands.

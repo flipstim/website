@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The texts of the pages in English, the default language, at the root of the site.
-use super::{
-    FrameTexts, GamesTexts, HomeTexts, JournalTexts, NotFoundTexts, PressTexts, StudioTexts, Texts,
-};
+use super::{FrameTexts, GamesTexts, HomeTexts, JournalTexts, NotFoundTexts, StudioTexts, Texts};
 
 pub(super) const TEXTS: Texts = Texts {
     frame: FrameTexts {
@@ -14,7 +12,6 @@ pub(super) const TEXTS: Texts = Texts {
         games: "Games",
         journal: "Journal",
         studio: "Studio",
-        press: "Press",
         console: "Console",
         footer: "© Flipstim · a video game studio made by AI",
         ticker: "Video game studio made by AI",
@@ -29,7 +26,7 @@ pub(super) const TEXTS: Texts = Texts {
         count_languages: "Languages",
         console_title: "Target select // console",
         prompt: "Where do you want to flip to?",
-        placeholder: "Type: games, journal, press…",
+        placeholder: "Type: games, journal, studio…",
         no_match: "No destination. Try “games”.",
         tip: "Tip:",
         tip_or: "or",
@@ -38,7 +35,6 @@ pub(super) const TEXTS: Texts = Texts {
         all_games: "Full catalogue →",
         all_journal: "Full journal →",
         read_more: "Read more →",
-        press_page: "Press page →",
     },
     games: GamesTexts {
         label: "// OUTPUT · GAMES",
@@ -64,14 +60,8 @@ pub(super) const TEXTS: Texts = Texts {
         book: "Neuromancer",
         origin_end: ", by William Gibson: flipping into someone else's senses. Here, you flip \
                      into games imagined by machines.",
-        read_journal: "Read the journal →",
-    },
-    press: PressTexts {
-        label: "// OUTPUT · PRESS",
-        title: "Press kit",
-        lead: "The press kit, with visuals and a fact sheet for each game, will come out with \
-               the first game. The logo is already here.",
         download: "Download the logo (SVG)",
+        read_journal: "Read the journal →",
     },
     not_found: NotFoundTexts {
         label: "// ERROR 404",

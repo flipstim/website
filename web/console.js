@@ -69,7 +69,7 @@
   // What needs this script stays hidden without it: the field and the tip.
   for (const element of console_.querySelectorAll('[data-js]')) element.hidden = false;
 
-  // Lower case, without accents: « presse » finds « Presse », « ecrit » finds « Écrit ».
+  // Lower case, without accents: « studio » finds « Studio », « ecrit » finds « Écrit ».
   const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 
   const open = (id) => {
