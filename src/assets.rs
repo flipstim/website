@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The files embedded in the binary and their routes: the style sheet, the script of the console,
-//! the logos, the icon of the iOS home screen and the fonts.
+//! the logos, the icon of the iOS home screen, the sharing card, the captures of the games and
+//! the fonts.
+//!
+//! Every file is part of the Worker, so the captures stay few and small: WebP, 1600 pixels wide
+//! at most, with a 640-pixel thumbnail (`make capture`).
 use axum::{
     extract::Path,
     http::{HeaderName, StatusCode, header},
@@ -58,6 +62,57 @@ pub(crate) async fn logo() -> File<&'static str> {
     )
 }
 
+/// A PNG file, kept a day.
+fn png(bytes: &'static [u8]) -> File<&'static [u8]> {
+    (
+        [
+            (header::CONTENT_TYPE, "image/png"),
+            (header::CACHE_CONTROL, CACHE_DAY),
+        ],
+        bytes,
+    )
+}
+
+/// GET /logo.png: the logo for the press, 512 pixels wide. `make icons` draws it from
+/// `assets/logo/flipstim.svg`.
+pub(crate) async fn logo_png() -> File<&'static [u8]> {
+    png(include_bytes!("../assets/logo/flipstim.png"))
+}
+
+/// GET /og.png: the sharing card of the pages without a capture, 1200 × 630. `make card` draws it
+/// from `assets/logo/og-card.svg`.
+pub(crate) async fn card() -> File<&'static [u8]> {
+    png(include_bytes!("../assets/logo/og.png"))
+}
+
+/// GET /images/{file}: a capture of a game or its thumbnail, as `src/content.rs` declares them.
+pub(crate) async fn image(Path(file): Path<String>) -> Result<File<&'static [u8]>, StatusCode> {
+    let bytes: &'static [u8] = match file.as_str() {
+        "last-cabin-title.webp" => include_bytes!("../assets/images/last-cabin-title.webp"),
+        "last-cabin-title-small.webp" => {
+            include_bytes!("../assets/images/last-cabin-title-small.webp")
+        }
+        "tuckline-loading.webp" => include_bytes!("../assets/images/tuckline-loading.webp"),
+        "tuckline-loading-small.webp" => {
+            include_bytes!("../assets/images/tuckline-loading-small.webp")
+        }
+        "tuckline-title.webp" => include_bytes!("../assets/images/tuckline-title.webp"),
+        "tuckline-title-small.webp" => include_bytes!("../assets/images/tuckline-title-small.webp"),
+        "txapela-opening.webp" => include_bytes!("../assets/images/txapela-opening.webp"),
+        "txapela-opening-small.webp" => {
+            include_bytes!("../assets/images/txapela-opening-small.webp")
+        }
+        _ => return Err(StatusCode::NOT_FOUND),
+    };
+    Ok((
+        [
+            (header::CONTENT_TYPE, "image/webp"),
+            (header::CACHE_CONTROL, CACHE_DAY),
+        ],
+        bytes,
+    ))
+}
+
 /// GET /favicon.svg
 pub(crate) async fn favicon() -> File<&'static str> {
     text(
@@ -72,14 +127,7 @@ pub(crate) async fn favicon() -> File<&'static str> {
 /// opaque, since iOS paints transparent pixels black, and square, since iOS rounds the corners
 /// itself. `make icons` draws it from `assets/logo/apple-touch-icon.svg`.
 pub(crate) async fn apple_touch_icon() -> File<&'static [u8]> {
-    let bytes: &'static [u8] = include_bytes!("../assets/logo/apple-touch-icon.png");
-    (
-        [
-            (header::CONTENT_TYPE, "image/png"),
-            (header::CACHE_CONTROL, CACHE_DAY),
-        ],
-        bytes,
-    )
+    png(include_bytes!("../assets/logo/apple-touch-icon.png"))
 }
 
 /// GET /fonts/{file}: the fonts of the pages, served by the site, so the browser never calls

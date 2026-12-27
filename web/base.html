@@ -3,16 +3,52 @@
 
     The frame of every page: head, system bar, ticker, header and footer, in the language `lang`,
     with its texts `t`. `current` is the page shown, `None` on the page of an unknown address: the
-    navigation marks it, and the switcher leads to the same page in the other language. The ticker
-    reads the games of the studio, so it says where each one stands. -#}
+    navigation marks it, and the switcher leads to the same page in the other language. The head
+    gives its title, its description, its address in both languages and its sharing card; the page
+    of an unknown address has none of them, and asks search engines to skip it. The system bar
+    links to the latest post of the journal. The ticker reads the games of the studio, so it says
+    where each one stands. -#}
 <!doctype html>
 <html lang="{{ lang.code() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090A0C">
-<title>{% block title %}Flipstim{% endblock %}</title>
-<meta name="description" content="{% block description %}{{ t.frame.description }}{% endblock %}">
+{%- if let Some(page) = current %}
+<title>{{ page.title(lang) }}</title>
+<meta name="description" content="{{ page.description(lang) }}">
+<link rel="canonical" href="{{ crate::content::SITE }}{{ page.path(lang) }}">
+{%- for other in Lang::ALL %}
+<link rel="alternate" hreflang="{{ other.code() }}" href="{{ crate::content::SITE }}{{ page.path(other) }}">
+{%- endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ crate::content::SITE }}{{ page.path(Lang::En) }}">
+<meta property="og:site_name" content="Flipstim">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{ lang.locale() }}">
+<meta property="og:locale:alternate" content="{{ lang.other().locale() }}">
+<meta property="og:url" content="{{ crate::content::SITE }}{{ page.path(lang) }}">
+<meta property="og:title" content="{{ page.title(lang) }}">
+<meta property="og:description" content="{{ page.description(lang) }}">
+{%- if let Some(capture) = page.card() %}
+<meta property="og:image" content="{{ crate::content::SITE }}{{ capture.src() }}">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="{{ capture.width }}">
+<meta property="og:image:height" content="{{ capture.height }}">
+<meta property="og:image:alt" content="{{ capture.alt.get(lang) }}">
+{%- else %}
+<meta property="og:image" content="{{ crate::content::SITE }}/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ t.frame.card_alt }}">
+{%- endif %}
+<meta name="twitter:card" content="summary_large_image">
+{%- else %}
+<title>{{ t.not_found.title }} · Flipstim</title>
+<meta name="description" content="{{ t.frame.description }}">
+<meta name="robots" content="noindex">
+{%- endif %}
+<link rel="alternate" type="application/atom+xml" title="{{ t.journal.title }} · Flipstim" href="{{ lang.feed_path() }}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Flipstim">
@@ -26,6 +62,9 @@
 <div class="systeme">
 <div class="cadre systeme-ligne">
 <span aria-hidden="true"><span class="voyant">●</span> Flipstim // {{ lang.code() }}</span>
+{%- if let Some(post) = crate::content::POSTS.first() %}
+<a class="annonce" href="{{ post.href(lang) }}"><span class="annonce-etiquette">{{ t.frame.news }}</span> {{ post.title.get(lang) }} <span aria-hidden="true">→</span></a>
+{%- endif %}
 <button class="mouvement" id="mouvement" type="button" aria-pressed="false" data-js hidden>{{ t.frame.motion }}</button>
 </div>
 </div>
@@ -66,6 +105,7 @@
 <footer class="pied">
 <div class="cadre pied-ligne">
 <span>{{ t.frame.footer }}</span>
+<a href="{{ lang.feed_path() }}" type="application/atom+xml">{{ t.frame.feed }}</a>
 </div>
 </footer>
 </body>

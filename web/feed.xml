@@ -1,0 +1,30 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The Atom feed of the journal in `lang`: one entry per post, the most recent first, each one
+    leading to the post in the journal. A post has a date and no time: it is dated at midnight
+    UTC. Askama escapes every value, as in a page. -#}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ lang.code() }}">
+<title>{{ t.journal.title }} · Flipstim</title>
+<subtitle>{{ t.journal.description }}</subtitle>
+<link rel="alternate" type="text/html" href="{{ crate::content::SITE }}{{ Page::Journal.path(lang) }}"/>
+<link rel="self" type="application/atom+xml" href="{{ crate::content::SITE }}{{ lang.feed_path() }}"/>
+<id>{{ crate::content::SITE }}{{ lang.feed_path() }}</id>
+<icon>{{ crate::content::SITE }}/favicon.svg</icon>
+<author><name>Flipstim</name><uri>{{ crate::content::SITE }}{{ Page::Home.path(lang) }}</uri></author>
+{%- if let Some(latest) = posts.first() %}
+<updated>{{ latest.date }}T00:00:00Z</updated>
+{%- else %}
+<updated>2026-12-24T00:00:00Z</updated>
+{%- endif %}
+{%- for post in posts %}
+<entry>
+<id>tag:flipstim.xyz,{{ post.date }}:{{ lang.code() }}:{{ post.slug }}</id>
+<title>{{ post.title.get(lang) }}</title>
+<link rel="alternate" type="text/html" href="{{ crate::content::SITE }}{{ post.href(lang) }}"/>
+<updated>{{ post.date }}T00:00:00Z</updated>
+<summary>{{ post.summary.get(lang) }}</summary>
+</entry>
+{%- endfor %}
+</feed>

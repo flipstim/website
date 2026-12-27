@@ -1,0 +1,19 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The sitemap: every page in every language, with the address of the page in each language and
+    the default one, English. -#}
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{%- for page in pages %}
+{%- for lang in Lang::ALL %}
+<url>
+<loc>{{ crate::content::SITE }}{{ page.path(lang) }}</loc>
+{%- for other in Lang::ALL %}
+<xhtml:link rel="alternate" hreflang="{{ other.code() }}" href="{{ crate::content::SITE }}{{ page.path(other) }}"/>
+{%- endfor %}
+<xhtml:link rel="alternate" hreflang="x-default" href="{{ crate::content::SITE }}{{ page.path(Lang::En) }}"/>
+</url>
+{%- endfor %}
+{%- endfor %}
+</urlset>
