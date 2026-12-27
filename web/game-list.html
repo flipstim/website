@@ -1,11 +1,19 @@
 {#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
     SPDX-License-Identifier: Apache-2.0
 
-    The list of the games, included by the catalogue and by the games panel of the home page. A
-    game not yet described shows its title and status only. The title of a playable game leads to
-    the site where it is played. The style sheet numbers the games. -#}
+    The list of the games, included by the catalogue and by the games panel of the home page. The
+    title of a game leads to its page; a playable game also links to the site where it is played.
+    A game shows the thumbnail of its first capture, or the frame of the catalogue while it has
+    none; the thumbnail is decorative, since the title beside it names the game. A game not yet
+    described shows its title and status only. The style sheet numbers the games. -#}
 <ul class="liste jeux">
 {% for game in games %}
-<li class="jeu{% if game.is_playable() %} jeu-jouable{% endif %}">{% if let Some(url) = game.url() %}<a class="liste-titre" href="{{ url }}">{{ game.title }}</a>{% else %}<span class="liste-titre">{{ game.title }}</span>{% endif %}<span class="statut">{{ game.status(lang, versions) }}</span>{% if let Some(genre) = game.genre %}<span class="liste-meta">{{ genre.get(lang) }}</span>{% endif %}{% if let Some(pitch) = game.pitch %}<span class="texte-doux">{{ pitch.get(lang) }}</span>{% endif %}</li>
+<li class="jeu{% if game.is_playable() %} jeu-jouable{% endif %}">
+{%- if let Some(cover) = game.cover() -%}
+<img class="vignette" src="{{ cover.thumbnail() }}" width="{{ crate::content::THUMBNAIL_WIDTH }}" height="{{ cover.thumbnail_height() }}" alt="" loading="lazy" decoding="async">
+{%- else -%}
+<span class="vignette vignette-vide" aria-hidden="true"></span>
+{%- endif -%}
+<a class="liste-titre" href="{{ game.page().path(lang) }}">{{ game.title }}</a><span class="statut">{{ game.status(lang, versions) }}</span>{% if let Some(genre) = game.genre %}<span class="liste-meta">{{ genre.get(lang) }}</span>{% endif %}{% if let Some(pitch) = game.pitch %}<span class="texte-doux">{{ pitch.get(lang) }}</span>{% endif %}{% if let Some(url) = game.url() %}<a class="jouer" href="{{ url }}">{{ t.games.play }} <span aria-hidden="true">↗</span></a>{% endif %}</li>
 {% endfor %}
 </ul>

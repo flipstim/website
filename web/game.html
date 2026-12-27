@@ -1,0 +1,93 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The page of a game: its genre, its pitch and the link to the site where it is played, its
+    captures, what is in it and its controls, its news from the journal and the other games. A
+    section without content does not show: a game without captures has no captures section. The
+    structured data, a schema.org VideoGame, goes through the json filter, which escapes `<`, `>`,
+    `&` and `'`: it cannot close its element. -#}
+{% extends "base.html" %}
+{% block content %}
+<div class="cadre page fiche">
+<nav class="ariane" aria-label="{{ t.games.breadcrumb }}"><a href="{{ Page::Games.path(lang) }}">{{ t.frame.games }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ game.title }}</span></nav>
+{%- if let Some(genre) = game.genre %}
+<p class="surtitre">{{ genre.get(lang) }}</p>
+{%- endif %}
+<h1>{{ game.title }}</h1>
+{%- if let Some(pitch) = game.pitch %}
+<p class="chapeau">{{ pitch.get(lang) }}</p>
+{%- endif %}
+<div class="fiche-actions">
+<span class="statut{% if game.is_playable() %} statut-jouable{% endif %}">{{ game.status(lang, versions) }}</span>
+{%- if let Some(url) = game.url() %}
+<a class="bouton" href="{{ url }}">{{ t.games.play_now }} <span aria-hidden="true">↗</span></a>
+{%- endif %}
+</div>
+{%- if !game.captures.is_empty() %}
+
+<section class="fiche-section" aria-labelledby="captures">
+<h2 id="captures">{{ t.games.captures }}</h2>
+<div class="captures">
+{%- for capture in game.captures %}
+<figure>
+<img src="{{ capture.src() }}" width="{{ capture.width }}" height="{{ capture.height }}" alt="{{ capture.alt.get(lang) }}"{% if !loop.first %} loading="lazy"{% endif %} decoding="async">
+<figcaption>{{ capture.caption.get(lang) }} · <a href="{{ capture.src() }}">{{ t.games.download }}</a></figcaption>
+</figure>
+{%- endfor %}
+</div>
+</section>
+{%- endif %}
+
+<div class="fiche-colonnes">
+{%- if !game.features.is_empty() %}
+<section class="fiche-section" aria-labelledby="features">
+<h2 id="features">{{ t.games.features }}</h2>
+<ul class="points">
+{%- for feature in game.features %}
+<li>{{ feature.get(lang) }}</li>
+{%- endfor %}
+</ul>
+</section>
+{%- endif %}
+{%- if !game.controls.is_empty() %}
+<section class="fiche-section" aria-labelledby="controls">
+<h2 id="controls">{{ t.games.controls }}</h2>
+<table class="commandes">
+<thead><tr><th scope="col">{{ t.games.keys }}</th><th scope="col">{{ t.games.action }}</th></tr></thead>
+<tbody>
+{%- for control in game.controls %}
+<tr><td>{{ control.keys.get(lang) }}</td><td>{{ control.action.get(lang) }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</section>
+{%- endif %}
+</div>
+{%- let posts = self.posts() %}
+{%- if !posts.is_empty() %}
+
+<section class="fiche-section" aria-labelledby="news">
+<h2 id="news">{{ t.games.news }}</h2>
+<ul class="liste">
+{%- for post in posts %}
+<li><span class="liste-meta">{{ post.date }}</span><a class="liste-titre" href="{{ post.href(lang) }}">{{ post.title.get(lang) }}</a><span class="texte-doux">{{ post.summary.get(lang) }}</span></li>
+{%- endfor %}
+</ul>
+<a class="lien-suite" href="{{ Page::Journal.path(lang) }}">{{ t.journal.all }}</a>
+</section>
+{%- endif %}
+{%- let others = self.others() %}
+{%- if !others.is_empty() %}
+
+<section class="fiche-section" aria-labelledby="others">
+<h2 id="others">{{ t.games.others }}</h2>
+<ul class="autres">
+{%- for other in others %}
+<li><a href="{{ other.page().path(lang) }}">{{ other.title }}</a>{% if let Some(genre) = other.genre %} <span class="liste-meta">{{ genre.get(lang) }}</span>{% endif %}</li>
+{%- endfor %}
+</ul>
+</section>
+{%- endif %}
+</div>
+<script type="application/ld+json">{{ self.structured_data()|json|safe }}</script>
+{% endblock %}

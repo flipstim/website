@@ -11,6 +11,7 @@
 mod en;
 mod fr;
 
+use crate::content::{GAMES, Game};
 use std::borrow::Borrow;
 
 /// A language of the site.
@@ -48,6 +49,22 @@ impl Lang {
         }
     }
 
+    /// Its locale for Open Graph: `en_US`, `fr_FR`.
+    pub(crate) const fn locale(self) -> &'static str {
+        match self {
+            Self::En => "en_US",
+            Self::Fr => "fr_FR",
+        }
+    }
+
+    /// The address of the Atom feed of its journal.
+    pub(crate) const fn feed_path(self) -> &'static str {
+        match self {
+            Self::En => "/feed.xml",
+            Self::Fr => "/fr/feed.xml",
+        }
+    }
+
     /// The texts of the pages in this language.
     pub(crate) const fn texts(self) -> &'static Texts {
         match self {
@@ -73,11 +90,25 @@ pub(crate) enum Page {
     Games,
     Journal,
     Studio,
+    /// The page of a game: its index in [`GAMES`]. [`Game::page`] gives it.
+    Game(usize),
 }
 
 impl Page {
-    /// Every page of the site.
-    pub(crate) const ALL: [Self; 4] = [Self::Home, Self::Games, Self::Journal, Self::Studio];
+    /// Every page of the site: the pages of the navigation, then the page of each game.
+    pub(crate) fn all() -> impl Iterator<Item = Self> {
+        [Self::Home, Self::Games, Self::Journal, Self::Studio]
+            .into_iter()
+            .chain((0..GAMES.len()).map(Self::Game))
+    }
+
+    /// The game of the page, for the page of a game.
+    pub(crate) fn game(self) -> Option<&'static Game> {
+        match self {
+            Self::Game(index) => GAMES.get(index),
+            _ => None,
+        }
+    }
 
     /// The address of the page in `lang`.
     pub(crate) fn path(self, lang: impl Borrow<Lang>) -> &'static str {
@@ -90,6 +121,7 @@ impl Page {
             (Self::Games, Lang::Fr) => "/fr/jeux",
             (Self::Journal, Lang::Fr) => "/fr/journal",
             (Self::Studio, Lang::Fr) => "/fr/studio",
+            (Self::Game(index), lang) => GAMES[index].path.get(lang),
         }
     }
 }
@@ -144,6 +176,12 @@ pub(crate) struct FrameTexts {
     /// The button of the system bar that stops and starts the animations of the frame: the
     /// ticker, the lights and the sweep of the output.
     pub(crate) motion: &'static str,
+    /// The label of the latest post in the system bar, before its title.
+    pub(crate) news: &'static str,
+    /// The link of the footer to the feed of the journal.
+    pub(crate) feed: &'static str,
+    /// What the sharing card of a page without a capture shows.
+    pub(crate) card_alt: &'static str,
 }
 
 /// The home page: its heading and its console.
@@ -153,10 +191,14 @@ pub(crate) struct HomeTexts {
     /// of the accent colour.
     pub(crate) title_start: &'static str,
     pub(crate) title_end: &'static str,
-    /// The readouts beside the lead: the number of games, the number of playable games and the
+    /// What a visitor finds here, in one sentence, under the heading.
+    pub(crate) lead: &'static str,
+    /// The button under the lead, to the catalogue.
+    pub(crate) play: &'static str,
+    /// The readouts beside the lead: the number of games, the date of the latest post and the
     /// languages of the site.
     pub(crate) count_games: &'static str,
-    pub(crate) count_playable: &'static str,
+    pub(crate) count_latest: &'static str,
     pub(crate) count_languages: &'static str,
     /// The title bar of the console.
     pub(crate) console_title: &'static str,
@@ -188,6 +230,21 @@ pub(crate) struct GamesTexts {
     /// The status of a game: playable, before its version, or in the works.
     pub(crate) playable: &'static str,
     pub(crate) in_the_works: &'static str,
+    /// The link of a playable game to its site: short in the lists, long on its page.
+    pub(crate) play: &'static str,
+    pub(crate) play_now: &'static str,
+    /// The page of a game: the name of its breadcrumb, then the headings of its sections.
+    pub(crate) breadcrumb: &'static str,
+    pub(crate) captures: &'static str,
+    /// The link under a capture to its full image.
+    pub(crate) download: &'static str,
+    pub(crate) features: &'static str,
+    pub(crate) controls: &'static str,
+    /// The headers of the table of the controls.
+    pub(crate) keys: &'static str,
+    pub(crate) action: &'static str,
+    pub(crate) news: &'static str,
+    pub(crate) others: &'static str,
 }
 
 /// The journal: its page and its panel of the home page.
@@ -197,6 +254,8 @@ pub(crate) struct JournalTexts {
     pub(crate) description: &'static str,
     /// Shown while there is no post.
     pub(crate) empty: &'static str,
+    /// The link from the page of a game to the whole journal.
+    pub(crate) all: &'static str,
 }
 
 /// What the studio is: its page and its panel of the home page.
@@ -209,6 +268,24 @@ pub(crate) struct StudioTexts {
     pub(crate) origin: &'static str,
     pub(crate) book: &'static str,
     pub(crate) origin_end: &'static str,
+    /// The description of the page, for search engines and sharing.
+    pub(crate) description: &'static str,
+    /// The press kit, a section of the page: its heading, its lead, then its fact sheet, a label
+    /// and a value per line. The list of the games and the languages of the site come from the
+    /// content.
+    pub(crate) press_title: &'static str,
+    pub(crate) press_lead: &'static str,
+    pub(crate) fact_made_by: &'static str,
+    pub(crate) fact_made_by_value: &'static str,
+    pub(crate) fact_games: &'static str,
+    pub(crate) fact_played: &'static str,
+    pub(crate) fact_played_value: &'static str,
+    pub(crate) fact_since: &'static str,
+    pub(crate) fact_since_value: &'static str,
+    pub(crate) fact_languages: &'static str,
+    /// Where the captures of the games are, before the links to their pages.
+    pub(crate) captures: &'static str,
+    pub(crate) download_png: &'static str,
     /// The button that downloads the logo of the studio.
     pub(crate) download: &'static str,
     pub(crate) read_journal: &'static str,

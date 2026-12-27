@@ -11,6 +11,8 @@ Flipstim website: the site of a video game studio whose games are made by artifi
   [Cloudflare Worker](https://developers.cloudflare.com/workers/languages/rust/) compiled to WebAssembly.
 - Pages written by the server from the [Askama](https://github.com/askama-rs/askama) templates of `web/`.
 - One small script, `web/console.js`: the ⌘K console of the home page. Every page works without it.
+- A page per game, with its captures, its controls and its news, and a press kit on the studio page.
+- Sharing cards, canonical and language addresses, a sitemap and an Atom feed of the journal per language.
 - Fonts served by the site (`assets/fonts/`, SIL Open Font License) and a strict Content-Security-Policy.
 
 ## Quick Start
@@ -49,6 +51,23 @@ read the releases reliably: a fine-grained token with read-only access to public
 ```bash
 npx wrangler secret put GITHUB_TOKEN
 ```
+
+## Captures of the games
+
+Each game declares its captures in `src/content.rs` (`captures`), and the site serves them from `assets/images/`
+under `/images/`. Take a capture in the game itself, then convert it to a WebP 1600 pixels wide at most and its
+640-pixel thumbnail:
+
+```bash
+make capture SRC=~/Desktop/last-cabin-race.png NAME=last-cabin-race
+```
+
+Declare it in the `captures` of its game, with its size, what it shows and where it comes from in the game, and add
+its two files to `image` in `src/assets.rs`. The first capture of a game is its thumbnail in the catalogue and the
+image of its sharing card. Every file is part of the Worker: the tests keep the captures under 1.5 MB in all.
+
+`make card` draws the sharing card of the other pages (`assets/logo/og.png`), and `make icons` the PNG logo of the
+press kit.
 
 ## Contributing
 

@@ -3,8 +3,8 @@
 
 //! The routes through `tower::ServiceExt::oneshot`, without a socket: the status, the headers and
 //! what a page holds for a browser without JavaScript, in both languages.
-use crate::content::{DESTINATIONS, GAMES, Versions};
-use crate::i18n::Lang;
+use crate::content::{DESTINATIONS, GAMES, POSTS, SITE, THUMBNAIL_WIDTH, Versions};
+use crate::i18n::{Lang, Page};
 use crate::{router, router_with};
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -19,11 +19,71 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/games", "en", "Games"),
     ("/journal", "en", "Transmissions"),
     ("/studio", "en", "Made by AI"),
+    ("/games/last-cabin", "en", "Last Cabin"),
+    ("/games/txapela", "en", "Txapela"),
+    ("/games/tuckline", "en", "Tuckline"),
     ("/fr/", "fr", "Basculez dans d&#39;autres sens."),
     ("/fr/jeux", "fr", "Les jeux"),
     ("/fr/journal", "fr", "Les transmissions"),
     ("/fr/studio", "fr", "Fait par des IA"),
+    ("/fr/jeux/last-cabin", "fr", "Last Cabin"),
+    ("/fr/jeux/txapela", "fr", "Txapela"),
+    ("/fr/jeux/tuckline", "fr", "Tuckline"),
 ];
+
+/// The files that are not pages, written by the site: the feeds of the journal and the files of
+/// the search engines.
+const FEEDS: [&str; 4] = ["/feed.xml", "/fr/feed.xml", "/sitemap.xml", "/robots.txt"];
+
+/// The language of a `PAGES` entry.
+fn lang_of(code: &str) -> Lang {
+    if code == "fr" { Lang::Fr } else { Lang::En }
+}
+
+/// The value of the attribute `name` of every element of `html` that starts with `start`, such
+/// as `<img`: `values(html, "<img", "src")`.
+fn values<'a>(html: &'a str, start: &str, name: &str) -> Vec<&'a str> {
+    let attribute = format!(" {name}=\"");
+    html.split(start)
+        .skip(1)
+        .filter_map(|element| {
+            let tag = element.split('>').next()?;
+            let at = tag.find(&attribute)? + attribute.len();
+            tag[at..].split('"').next()
+        })
+        .collect()
+}
+
+/// The `content` of the `<meta>` of `html` whose `property` or `name` is `key`.
+fn meta<'a>(html: &'a str, key: &str) -> Option<&'a str> {
+    html.split("<meta ").skip(1).find_map(|element| {
+        let tag = element.split('>').next()?;
+        let named = tag.contains(&format!("property=\"{key}\""))
+            || tag.contains(&format!("name=\"{key}\""));
+        let at = tag.find(" content=\"")? + " content=\"".len();
+        named.then(|| tag[at..].split('"').next()).flatten()
+    })
+}
+
+/// The width and the height of the WebP image `bytes`, from the header of its first chunk: lossy
+/// (`VP8 `), lossless (`VP8L`) or extended (`VP8X`).
+fn webp_size(bytes: &[u8]) -> (u32, u32) {
+    assert!(
+        bytes.len() > 30 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP",
+        "not a WebP image"
+    );
+    let le16 = |at: usize| u32::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
+    let le24 = |at: usize| u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], 0]);
+    match &bytes[12..16] {
+        b"VP8 " => (le16(26) & 0x3fff, le16(28) & 0x3fff),
+        b"VP8L" => {
+            let bits = u32::from_le_bytes([bytes[21], bytes[22], bytes[23], bytes[24]]);
+            ((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1)
+        }
+        b"VP8X" => (le24(24) + 1, le24(27) + 1),
+        chunk => panic!("unknown WebP chunk {chunk:?}"),
+    }
+}
 
 /// The home page of each language.
 const HOMES: [(&str, Lang); 2] = [("/", Lang::En), ("/fr/", Lang::Fr)];
@@ -162,27 +222,45 @@ async fn the_french_root_leads_to_the_french_home_page() {
     assert_security_headers("/fr", &headers);
 }
 
-/// The press page is gone and its logo is on the studio page: its addresses, in both languages,
-/// lead there for good.
+/// The press page is gone and its press kit is a section of the studio page: its addresses, in
+/// both languages, lead there for good.
 #[tokio::test]
-async fn the_press_page_leads_to_the_studio_page() {
-    for (old, new) in [("/press", "/studio"), ("/fr/presse", "/fr/studio")] {
+async fn the_press_page_leads_to_the_press_kit_of_the_studio_page() {
+    for (old, new) in [
+        ("/press", "/studio#press"),
+        ("/fr/presse", "/fr/studio#press"),
+    ] {
         let (status, headers, _) = get(old).await;
         assert_eq!(status, StatusCode::PERMANENT_REDIRECT, "{old}");
         assert_eq!(header_of(&headers, &header::LOCATION), new, "{old}");
         assert_security_headers(old, &headers);
+        let (status, _, html) = page(new.split('#').next().unwrap_or_default()).await;
+        assert_eq!(status, StatusCode::OK, "{new}");
+        assert!(
+            html.contains("<section class=\"presse\" id=\"press\""),
+            "{new}"
+        );
     }
 }
 
-/// The studio page offers the logo of the studio, in both languages.
+/// The press kit of the studio page offers the logo in SVG and in PNG, and leads to the page of
+/// every game, which holds its captures, in both languages.
 #[tokio::test]
-async fn the_studio_page_offers_the_logo() {
-    for path in ["/studio", "/fr/studio"] {
+async fn the_press_kit_offers_the_logo_and_leads_to_every_game() {
+    for (path, lang) in [("/studio", Lang::En), ("/fr/studio", Lang::Fr)] {
         let (_, _, html) = page(path).await;
         assert!(
             html.contains("<a class=\"bouton\" href=\"/logo.svg\" download=\"flipstim.svg\">"),
-            "{path}: no logo to download"
+            "{path}: no SVG logo to download"
         );
+        assert!(
+            html.contains("href=\"/logo.png\" download=\"flipstim.png\">"),
+            "{path}: no PNG logo to download"
+        );
+        for game in GAMES {
+            let link = format!("<a href=\"{}\">{}</a>", game.page().path(lang), game.title);
+            assert!(html.contains(&link), "{path}: no link {link}");
+        }
     }
 }
 
@@ -251,7 +329,9 @@ async fn no_page_holds_inline_script_or_style() {
         let (_, _, html) = page(path).await;
         for script in html.split("<script").skip(1) {
             let tag = script.split('>').next().unwrap_or_default();
-            assert!(tag.contains("src="), "{path}: inline <script{tag}>");
+            // Structured data is not code: the browser never runs it, and the policy allows it.
+            let data = tag == " type=\"application/ld+json\"";
+            assert!(tag.contains("src=") || data, "{path}: inline <script{tag}>");
         }
         assert!(!html.contains(" style="), "{path}: a style attribute");
         assert!(!html.contains("<style"), "{path}: a <style> element");
@@ -303,16 +383,20 @@ async fn every_destination_has_its_page() {
 /// links to its repository.
 #[tokio::test]
 async fn no_page_shows_the_stack_or_links_to_the_code() {
-    for (path, _, _) in PAGES {
-        let (_, _, html) = page(path).await;
-        for word in ["github.com", "WebAssembly", "Cloudflare", "Rust"] {
-            assert!(!html.contains(word), "{path}: shows {word:?}");
+    let paths = PAGES.iter().map(|(path, _, _)| *path).chain(FEEDS);
+    for path in paths {
+        let (_, _, body) = get(path).await;
+        let text = String::from_utf8(body).expect("should be UTF-8");
+        for word in ["github", "WebAssembly", "Cloudflare", "Rust"] {
+            assert!(!text.contains(word), "{path}: shows {word:?}");
         }
     }
 }
 
-/// Every game shows in the catalogue and in the games panel of the home page, in both languages.
-/// A game not yet described shows its title and status only: no empty genre, no empty pitch.
+/// Every game shows in the catalogue and in the games panel of the home page, in both languages,
+/// its title leading to its page, after the thumbnail of its first capture or, without one, the
+/// empty frame. A game not yet described shows its title and status only: no empty genre, no
+/// empty pitch.
 #[tokio::test]
 async fn every_game_shows_on_the_catalogue_and_the_home_page() {
     for (path, lang) in [
@@ -328,12 +412,24 @@ async fn every_game_shows_on_the_catalogue_and_the_home_page() {
             } else {
                 "jeu"
             };
-            let title = match game.url() {
-                Some(url) => format!("<a class=\"liste-titre\" href=\"{url}\">{}</a>", game.title),
-                None => format!("<span class=\"liste-titre\">{}</span>", game.title),
+            let cover = match game.cover() {
+                Some(cover) => format!(
+                    "<img class=\"vignette\" src=\"{}\" width=\"{THUMBNAIL_WIDTH}\" height=\"{}\" \
+                     alt=\"\" loading=\"lazy\" decoding=\"async\">",
+                    cover.thumbnail(),
+                    cover.thumbnail_height()
+                ),
+                None => {
+                    "<span class=\"vignette vignette-vide\" aria-hidden=\"true\"></span>".to_owned()
+                }
             };
+            let title = format!(
+                "<a class=\"liste-titre\" href=\"{}\">{}</a>",
+                game.page().path(lang),
+                game.title
+            );
             let mut entry = format!(
-                "<li class=\"{class}\">{title}<span class=\"statut\">{}</span>",
+                "<li class=\"{class}\">{cover}{title}<span class=\"statut\">{}</span>",
                 game.status(lang, &Versions::default())
             );
             if let Some(genre) = game.genre {
@@ -349,8 +445,9 @@ async fn every_game_shows_on_the_catalogue_and_the_home_page() {
     }
 }
 
-/// The title of every playable game leads to its own site, over HTTPS, on a subdomain of the
-/// studio, in the catalogue and in the games panel of the home page, in both languages.
+/// Every playable game links once to its own site, over HTTPS, on a subdomain of the studio, in
+/// the catalogue and in the games panel of the home page, and its page has a button to it, in
+/// both languages.
 #[tokio::test]
 async fn every_playable_game_links_to_its_site() {
     let playable: Vec<_> = GAMES.iter().filter(|game| game.is_playable()).collect();
@@ -371,9 +468,8 @@ async fn every_playable_game_links_to_its_site() {
         let (_, _, html) = page(path).await;
         for game in &playable {
             let link = format!(
-                "<a class=\"liste-titre\" href=\"{}\">{}</a>",
-                game.url().unwrap_or_default(),
-                game.title
+                "<a class=\"jouer\" href=\"{}\">",
+                game.url().unwrap_or_default()
             );
             assert_eq!(
                 html.matches(&link).count(),
@@ -382,10 +478,25 @@ async fn every_playable_game_links_to_its_site() {
             );
         }
     }
+    for lang in Lang::ALL {
+        for game in &playable {
+            let path = game.page().path(lang);
+            let (_, _, html) = page(path).await;
+            let button = format!(
+                "<a class=\"bouton\" href=\"{}\">",
+                game.url().unwrap_or_default()
+            );
+            assert_eq!(
+                html.matches(&button).count(),
+                1,
+                "{path}: no button {button}"
+            );
+        }
+    }
 }
 
 /// The ticker of every page says where each game stands, in the language of the page, and the
-/// readouts of each home page count the games and the playable ones.
+/// readouts of each home page count the games and give the date of the latest post.
 #[tokio::test]
 async fn the_ticker_and_the_readouts_follow_the_games() {
     for (path, lang, _) in PAGES {
@@ -400,11 +511,13 @@ async fn the_ticker_and_the_readouts_follow_the_games() {
             assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
         }
     }
-    let playable = GAMES.iter().filter(|game| game.is_playable()).count();
+    let latest = POSTS.first().expect("the journal should have a post").date;
     for (home, _) in HOMES {
         let (_, _, html) = page(home).await;
-        for count in [GAMES.len(), playable] {
-            let readout = format!("<dd>{count:02}</dd>");
+        for readout in [
+            format!("<dd>{:02}</dd>", GAMES.len()),
+            format!("<dd>{latest}</dd>"),
+        ] {
             assert!(html.contains(&readout), "{home}: no readout {readout}");
         }
     }
@@ -470,6 +583,12 @@ async fn the_files_answer_with_their_type() {
         ("/logo.svg", "image/svg+xml"),
         ("/favicon.svg", "image/svg+xml"),
         ("/apple-touch-icon.png", "image/png"),
+        ("/logo.png", "image/png"),
+        ("/og.png", "image/png"),
+        ("/feed.xml", "application/atom+xml; charset=utf-8"),
+        ("/fr/feed.xml", "application/atom+xml; charset=utf-8"),
+        ("/sitemap.xml", "application/xml; charset=utf-8"),
+        ("/robots.txt", "text/plain; charset=utf-8"),
     ] {
         let (status, headers, body) = get(path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
@@ -566,4 +685,350 @@ async fn the_navigation_marks_the_current_page() {
         let (_, _, html) = page(home).await;
         assert!(!html.contains("aria-current=\"page\""), "{home}");
     }
+}
+
+/// The page of every game is under the catalogue, with the same name in both languages, and no
+/// two games share a title, which names a game in the content.
+#[tokio::test]
+async fn every_game_has_its_page_under_the_catalogue() {
+    for (index, game) in GAMES.iter().enumerate() {
+        assert_eq!(game.page(), Page::Game(index), "{}", game.title);
+        let names: Vec<&str> = Lang::ALL
+            .iter()
+            .map(|lang| {
+                let prefix = format!("{}/", Page::Games.path(lang));
+                game.path
+                    .get(lang)
+                    .strip_prefix(&prefix)
+                    .unwrap_or_else(|| panic!("{}: not under {prefix}", game.title))
+            })
+            .collect();
+        assert!(names.windows(2).all(|pair| pair[0] == pair[1]), "{names:?}");
+        assert_eq!(
+            GAMES
+                .iter()
+                .filter(|other| other.title == game.title)
+                .count(),
+            1,
+            "{}: two games share the title",
+            game.title
+        );
+    }
+}
+
+/// Every capture a game declares is served, as a WebP image of the size it declares, and so is
+/// its thumbnail, [`THUMBNAIL_WIDTH`] pixels wide. The captures stay light: the Worker holds them.
+#[tokio::test]
+async fn every_capture_is_served_at_its_size() {
+    let mut total = 0;
+    for capture in GAMES.iter().flat_map(|game| game.captures) {
+        for (path, size) in [
+            (capture.src(), (capture.width, capture.height)),
+            (
+                capture.thumbnail(),
+                (THUMBNAIL_WIDTH, capture.thumbnail_height()),
+            ),
+        ] {
+            let (status, headers, body) = get(&path).await;
+            assert_eq!(status, StatusCode::OK, "{path}");
+            assert_eq!(
+                header_of(&headers, &header::CONTENT_TYPE),
+                "image/webp",
+                "{path}"
+            );
+            assert_eq!(webp_size(&body), size, "{path}");
+            assert!(capture.width <= 1600, "{path}: wider than 1600 pixels");
+            total += body.len();
+        }
+    }
+    assert!(total < 1_500_000, "the captures weigh {total} bytes");
+    let (status, _, _) = get("/images/inconnue.webp").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+/// Every image a page names, in an `<img>` or its sharing card, answers with an image.
+#[tokio::test]
+async fn every_image_a_page_names_answers() {
+    for (path, _, _) in PAGES {
+        let (_, _, html) = page(path).await;
+        let card = meta(&html, "og:image").unwrap_or_else(|| panic!("{path}: no card"));
+        let card = card
+            .strip_prefix(SITE)
+            .unwrap_or_else(|| panic!("{path}: the card {card} is not on the site"));
+        for src in values(&html, "<img", "src").into_iter().chain([card]) {
+            let (status, headers, _) = get(src).await;
+            assert_eq!(status, StatusCode::OK, "{path}: {src}");
+            assert!(
+                header_of(&headers, &header::CONTENT_TYPE).starts_with("image/"),
+                "{path}: {src} is not an image"
+            );
+        }
+        for img in html.split("<img").skip(1) {
+            let tag = img.split('>').next().unwrap_or_default();
+            for attribute in [" alt=\"", " width=\"", " height=\""] {
+                assert!(
+                    tag.contains(attribute),
+                    "{path}: <img{tag}> lacks{attribute}"
+                );
+            }
+        }
+    }
+}
+
+/// Every page gives its title, its description, its canonical address, its address in each
+/// language and its sharing card, all on the site; the page of an unknown address gives none of
+/// them and asks search engines to skip it.
+#[tokio::test]
+async fn every_page_gives_its_addresses_and_sharing_card() {
+    for (path, code, _) in PAGES {
+        let lang = lang_of(code);
+        let (_, _, html) = page(path).await;
+        let canonical = format!("{SITE}{path}");
+        assert!(
+            html.contains(&format!("<link rel=\"canonical\" href=\"{canonical}\">")),
+            "{path}: no canonical address"
+        );
+        assert_eq!(meta(&html, "og:url"), Some(canonical.as_str()), "{path}");
+        assert_eq!(meta(&html, "og:locale"), Some(lang.locale()), "{path}");
+        let other = format!("{SITE}{}", switcher(&html));
+        for (hreflang, href) in [(lang.code(), &canonical), (lang.other().code(), &other)] {
+            let alternate =
+                format!("<link rel=\"alternate\" hreflang=\"{hreflang}\" href=\"{href}\">");
+            assert!(html.contains(&alternate), "{path}: no {alternate}");
+        }
+        assert!(html.contains("hreflang=\"x-default\""), "{path}");
+        let title = html
+            .split("<title>")
+            .nth(1)
+            .and_then(|rest| rest.split("</title>").next())
+            .unwrap_or_default();
+        assert!(title.contains("Flipstim"), "{path}: title {title:?}");
+        assert_eq!(meta(&html, "og:title"), Some(title), "{path}");
+        let description = meta(&html, "description").unwrap_or_default();
+        assert!(!description.is_empty(), "{path}: no description");
+        assert_eq!(meta(&html, "og:description"), Some(description), "{path}");
+        assert_eq!(
+            meta(&html, "twitter:card"),
+            Some("summary_large_image"),
+            "{path}"
+        );
+        assert!(
+            meta(&html, "og:image:alt").is_some_and(|alt| !alt.is_empty()),
+            "{path}"
+        );
+        assert!(!html.contains("noindex"), "{path}");
+        assert!(
+            html.contains("type=\"application/atom+xml\" title="),
+            "{path}: no feed"
+        );
+    }
+    for path in ["/nulle-part", "/fr/nulle-part"] {
+        let (_, _, html) = page(path).await;
+        assert!(
+            html.contains("<meta name=\"robots\" content=\"noindex\">"),
+            "{path}"
+        );
+        assert!(!html.contains("rel=\"canonical\""), "{path}");
+        assert!(meta(&html, "og:url").is_none(), "{path}");
+    }
+}
+
+/// The page of a game shows its breadcrumb, what is in it, its controls, its captures with their
+/// description, its news and the other games, and gives search engines a schema.org VideoGame. A
+/// game without captures has no section for them.
+#[tokio::test]
+async fn the_page_of_a_game_shows_what_is_in_it() {
+    for lang in Lang::ALL {
+        let t = lang.texts();
+        for game in GAMES {
+            let path = game.page().path(lang);
+            let (_, _, html) = page(path).await;
+            assert!(
+                html.contains(&format!(
+                    "<a href=\"{}\">{}</a>",
+                    Page::Games.path(lang),
+                    t.frame.games
+                )),
+                "{path}: no breadcrumb"
+            );
+            for feature in game.features {
+                let item = format!("<li>{}</li>", feature.get(lang).replace('\'', "&#39;"));
+                assert!(html.contains(&item), "{path}: no {item}");
+            }
+            for control in game.controls {
+                let row = format!(
+                    "<tr><td>{}</td><td>{}</td></tr>",
+                    control.keys.get(lang),
+                    control.action.get(lang).replace('\'', "&#39;")
+                );
+                assert!(html.contains(&row), "{path}: no {row}");
+            }
+            assert_eq!(
+                html.contains("<h2 id=\"captures\">"),
+                !game.captures.is_empty(),
+                "{path}: the captures section"
+            );
+            for capture in game.captures {
+                let alt = format!("alt=\"{}\"", capture.alt.get(lang).replace('\'', "&#39;"));
+                assert!(html.contains(&alt), "{path}: no {alt}");
+            }
+            for post in game.posts() {
+                let link = format!("href=\"{}\"", post.href(lang));
+                assert!(html.contains(&link), "{path}: no news {link}");
+            }
+            for other in game.others() {
+                let link = format!(
+                    "<a href=\"{}\">{}</a>",
+                    other.page().path(lang),
+                    other.title
+                );
+                assert!(html.contains(&link), "{path}: no link {link}");
+            }
+            let data = html
+                .split("<script type=\"application/ld+json\">")
+                .nth(1)
+                .and_then(|rest| rest.split("</script>").next())
+                .unwrap_or_else(|| panic!("{path}: no structured data"));
+            let data: serde_json::Value =
+                serde_json::from_str(data).unwrap_or_else(|error| panic!("{path}: {error}"));
+            assert_eq!(data["@type"], "VideoGame", "{path}");
+            assert_eq!(data["name"], game.title, "{path}");
+            assert_eq!(data["url"], format!("{SITE}{path}"), "{path}");
+        }
+    }
+}
+
+/// Every post has its own slug and names a game of the catalogue, if any; the newest post of a
+/// game names its version, so the site never shows an older version than its journal. The journal
+/// holds an anchor for each post, and the system bar of every page leads to the latest one.
+#[tokio::test]
+async fn the_journal_and_the_system_bar_lead_to_the_posts() {
+    for post in POSTS {
+        assert_eq!(
+            POSTS.iter().filter(|other| other.slug == post.slug).count(),
+            1,
+            "{}: two posts share the slug",
+            post.slug
+        );
+        if let Some(title) = post.game {
+            assert!(GAMES.iter().any(|game| game.title == title), "{title}");
+        }
+    }
+    let built = Versions::default();
+    for game in GAMES {
+        let (Some(post), Some(version)) = (game.posts().next(), game.version(&built)) else {
+            continue;
+        };
+        let release: Vec<&str> = version.split('.').take(2).collect();
+        let named = format!("{} {}", game.title, release.join("."));
+        assert!(
+            post.title.en.starts_with(&named),
+            "{}: the newest post is {:?}, the version {version}",
+            game.title,
+            post.title.en
+        );
+    }
+    let latest = POSTS.first().expect("the journal should have a post");
+    for lang in Lang::ALL {
+        let (_, _, html) = page(Page::Journal.path(lang)).await;
+        for post in POSTS {
+            assert!(
+                html.contains(&format!("<li id=\"{}\">", post.slug)),
+                "{}",
+                post.slug
+            );
+        }
+    }
+    for (path, code, _) in PAGES {
+        let (_, _, html) = page(path).await;
+        let link = format!(
+            "<a class=\"annonce\" href=\"{}\">",
+            latest.href(lang_of(code))
+        );
+        assert!(html.contains(&link), "{path}: no {link}");
+    }
+}
+
+/// The feed of each language lists every post, the latest first, each with its own id and a link
+/// to it in the journal of that language.
+#[tokio::test]
+async fn the_feeds_list_every_post() {
+    for lang in Lang::ALL {
+        let path = lang.feed_path();
+        let (_, _, body) = get(path).await;
+        let xml = String::from_utf8(body).expect("a feed should be UTF-8");
+        assert!(
+            xml.starts_with("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed "),
+            "{path}"
+        );
+        assert!(
+            xml.contains(&format!("xml:lang=\"{}\"", lang.code())),
+            "{path}"
+        );
+        let latest = POSTS.first().expect("the journal should have a post");
+        assert!(
+            xml.contains(&format!("<updated>{}T00:00:00Z</updated>", latest.date)),
+            "{path}"
+        );
+        let mut ids: Vec<&str> = xml
+            .split("<id>")
+            .skip(1)
+            .filter_map(|rest| rest.split("</id>").next())
+            .collect();
+        assert_eq!(
+            ids.len(),
+            POSTS.len() + 1,
+            "{path}: an id per post and the feed"
+        );
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(
+            ids.len(),
+            POSTS.len() + 1,
+            "{path}: two entries share an id"
+        );
+        let mut at = 0;
+        for post in POSTS {
+            let link = format!("href=\"{SITE}{}\"", post.href(lang));
+            let found = xml[at..]
+                .find(&link)
+                .unwrap_or_else(|| panic!("{path}: no {link}"));
+            at += found;
+        }
+    }
+}
+
+/// The sitemap lists every page in every language, each with its address in the other one, and
+/// every address it lists answers; robots.txt names it.
+#[tokio::test]
+async fn the_sitemap_lists_every_page_and_robots_names_it() {
+    let (_, _, body) = get("/sitemap.xml").await;
+    let xml = String::from_utf8(body).expect("the sitemap should be UTF-8");
+    let locs: Vec<&str> = xml
+        .split("<loc>")
+        .skip(1)
+        .filter_map(|rest| rest.split("</loc>").next())
+        .collect();
+    assert_eq!(
+        locs.len(),
+        PAGES.len(),
+        "the sitemap should list every page"
+    );
+    for (path, _, _) in PAGES {
+        assert!(
+            locs.contains(&format!("{SITE}{path}").as_str()),
+            "no {path}"
+        );
+    }
+    for loc in locs {
+        let path = loc.strip_prefix(SITE).expect("an address of the site");
+        let (status, _, _) = get(path).await;
+        assert_eq!(status, StatusCode::OK, "{loc}");
+    }
+    let (_, _, robots) = get("/robots.txt").await;
+    let robots = String::from_utf8(robots).expect("robots.txt should be UTF-8");
+    assert!(
+        robots.contains(&format!("Sitemap: {SITE}/sitemap.xml")),
+        "{robots}"
+    );
 }

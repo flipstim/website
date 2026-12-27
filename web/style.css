@@ -67,6 +67,9 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .systeme{border-bottom:1px solid var(--trait);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pale)}
 .systeme-ligne{padding-block:4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px}
 .voyant{color:var(--accent)}
+.annonce{display:inline-flex;align-items:center;gap:10px;min-height:32px;min-width:0;color:var(--clair);text-decoration:none}
+.annonce:hover{color:var(--texte)}
+.annonce-etiquette{flex:0 0 auto;padding:1px 8px;background:var(--accent);color:var(--sur-accent);font-weight:500}
 .mouvement{min-height:32px;padding:0 10px;border:1px solid var(--trait-fort);background:none;color:var(--doux);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .mouvement:hover{border-color:var(--texte);color:var(--texte)}
 .mouvement::before{content:"○ ";content:"○ " / "";color:var(--pale)}
@@ -103,7 +106,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .texte-doux{margin:0;color:var(--doux)}
 .texte-large{margin:0;font-size:22px;line-height:1.45}
 .lien-suite{display:inline-flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase}
-.bouton{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;color:var(--sur-accent);text-decoration:none;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.bouton{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;color:var(--sur-accent);text-decoration:none;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 .bouton::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);clip-path:var(--entaille-s)}
 .bouton:hover{color:var(--sur-accent)}
 .bouton:hover::before{background:var(--texte)}
@@ -113,6 +116,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .entete{display:flex;flex-direction:column;gap:22px}
 .accueil h1{font-size:clamp(34px,7.6vw,112px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .titre-bloc{padding:0 26px 6px 18px;background:var(--accent);color:var(--sur-accent);clip-path:var(--entaille)}
+.accroche{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
 .entete-pied{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 40px}
 .releves{margin:0;display:flex;flex-wrap:wrap;gap:12px}
 .releves div{min-width:128px;padding:10px 18px;background:rgba(242,238,230,.06);border-left:2px solid var(--accent);clip-path:var(--entaille-s)}
@@ -165,26 +169,73 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .liste{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;border-top:1px solid rgba(242,238,230,.16)}
 .liste li{padding-block:14px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid rgba(242,238,230,.16)}
 .liste-titre{font-weight:800;font-size:26px;line-height:1.1;letter-spacing:.06em;text-transform:uppercase}
+/* Un titre qui mène à sa page, un jeu ou une transmission : souligné de l'accent, rouge au survol. */
+.liste a.liste-titre{justify-self:start;align-self:flex-start;color:var(--texte);text-decoration-line:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
+.liste a.liste-titre:hover{color:var(--accent)}
 .liste-meta{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--pale)}
-/* Les jeux : leur numéro, leur titre et leur statut sur une ligne, leur genre et leur pitch dessous. */
+/* Les jeux : leur numéro et leur vignette, puis leur titre et leur statut sur une ligne, leur
+   genre, leur pitch et le lien vers leur site dessous. Chaque élément a sa colonne : un jeu sans
+   genre ni pitch garde le même alignement. */
 .jeux{counter-reset:jeu}
-.jeux li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;counter-increment:jeu}
-.jeux li::before{content:counter(jeu,decimal-leading-zero);content:counter(jeu,decimal-leading-zero) / "";font-family:var(--mono);font-size:13px;color:var(--pale)}
-.jeux .liste-meta,.jeux .texte-doux{grid-column:2/-1}
-/* Le titre d'un jeu jouable mène à son site : souligné de l'accent, rouge au survol. */
-.jeux a.liste-titre{justify-self:start;color:var(--texte);text-decoration-line:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
-.jeux a.liste-titre:hover{color:var(--accent)}
+.jeux li{display:grid;grid-template-columns:auto clamp(112px,22%,208px) minmax(0,1fr) auto;align-items:center;gap:6px 18px;padding-block:18px;counter-increment:jeu}
+.jeux li::before{content:counter(jeu,decimal-leading-zero);content:counter(jeu,decimal-leading-zero) / "";grid-column:1;grid-row:1;font-family:var(--mono);font-size:13px;color:var(--pale)}
+.jeux .vignette{grid-column:2;grid-row:1/span 4;align-self:start;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--trait-fort)}
+/* Un jeu sans capture : le cadre seul, rayé, sans rien qui imite une image. */
+.jeux .vignette-vide{background:repeating-linear-gradient(135deg,rgba(255,51,68,.16) 0 9px,transparent 9px 18px),var(--surface)}
+.jeux .liste-titre{grid-column:3;grid-row:1}
+.jeux .statut{grid-column:4;grid-row:1}
+.jeux .liste-meta,.jeux .texte-doux,.jeux .jouer{grid-column:3/-1}
+.jouer{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
 .statut{justify-self:start;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
 .statut::before{content:"○ ";content:"○ " / "";color:var(--accent)}
-.jeu-jouable .statut{padding:6px 14px;background:var(--texte);color:#0A0B0D;font-weight:500;clip-path:var(--entaille-s)}
-.jeu-jouable .statut::before{content:"● ";content:"● " / "";color:inherit}
+.jeu-jouable .statut,.statut-jouable{padding:6px 14px;background:var(--texte);color:#0A0B0D;font-weight:500;clip-path:var(--entaille-s)}
+.jeu-jouable .statut::before,.statut-jouable::before{content:"● ";content:"● " / "";color:inherit}
+
+/* La page d'un jeu : le fil d'Ariane, l'en-tête et ses actions, puis une section par sujet. */
+.fiche h2{font-size:32px}
+.ariane{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.ariane a{display:inline-flex;align-items:center;min-height:44px}
+.ariane span[aria-hidden]{color:var(--pale)}
+.fiche-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.fiche-section{width:100%;margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.fiche-colonnes{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 40px}
+.captures{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+.captures figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.captures img{display:block;width:100%;height:auto;border:1px solid var(--trait-fort)}
+.captures figcaption{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
+.points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--clair)}
+.points li{position:relative;padding-left:24px}
+.points li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,30% 100%,0 70%)}
+.commandes{width:100%;border-collapse:collapse}
+.commandes th{padding:0 16px 10px 0;text-align:left;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--pale);border-bottom:1px solid var(--trait-fort)}
+.commandes td{padding:10px 16px 10px 0;border-bottom:1px solid var(--trait);color:var(--clair)}
+.commandes td:first-child{font-family:var(--mono);font-size:15px;color:var(--texte);white-space:nowrap}
+.autres{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 32px}
+.autres li{display:flex;flex-direction:column}
+.autres a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:var(--texte);text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
+.autres a:hover{color:var(--accent)}
+
+/* Le kit presse de la page du studio : la fiche, puis les logos. */
+.presse{width:100%;margin-top:32px;padding-top:32px;border-top:1px solid var(--trait-fort);display:flex;flex-direction:column;align-items:flex-start;gap:20px;scroll-margin-top:24px}
+.presse h2{font-size:40px}
+.fiche-studio{margin:0;width:100%;max-width:760px;border-top:1px solid var(--trait)}
+.fiche-studio div{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:4px 24px;padding-block:12px;border-bottom:1px solid var(--trait)}
+.fiche-studio dt{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--pale);padding-top:4px}
+.fiche-studio dd{margin:0;color:var(--clair)}
+.presse-logos{display:flex;flex-wrap:wrap;gap:12px}
+.bouton-trait,.bouton-trait:hover{color:var(--texte)}
+.bouton-trait::before{background:var(--trait-vif)}
+.bouton-trait::after{content:"";position:absolute;inset:1px;z-index:-1;background:var(--fond);clip-path:var(--entaille-s)}
+.bouton-trait:hover::after{background:var(--surface)}
 
 /* Bande et pied */
 .bande{display:flex;align-items:center;height:28px;border-top:1px solid var(--trait)}
 .bande .rayures{flex:0 0 120px;align-self:stretch}
 .bande .graduations{flex:1 1 auto;height:10px}
 .pied{border-top:1px solid var(--trait)}
-.pied-ligne{padding-block:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
+.pied a{display:inline-flex;align-items:center;min-height:44px;color:var(--clair)}
+.pied a:hover{color:var(--texte)}
+.pied-ligne{padding-block:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
 
 /* Animations : seulement sous html.anime (web/console.js). Le voyant clignote moins d'une fois
    par seconde. */
@@ -204,7 +255,13 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
   .nav ul{gap:0 2px}
   .nav a{gap:4px;padding:0 6px;font-size:12px;letter-spacing:.06em}
   .jeux li{grid-template-columns:auto minmax(0,1fr)}
-  .jeux .statut{grid-column:2/-1}
+  .jeux li::before{align-self:start}
+  .jeux .vignette{grid-column:2;grid-row:1;max-width:320px}
+  .jeux .liste-titre,.jeux .statut{grid-column:2/-1;grid-row:auto}
+  .jeux .liste-meta,.jeux .texte-doux,.jeux .jouer{grid-column:2/-1}
+  .fiche h2{font-size:28px}
+  .presse h2{font-size:32px}
+  .fiche-studio div{grid-template-columns:1fr}
   .defilement .rayures{flex-basis:24px}
   .bande .rayures{flex-basis:48px}
 }

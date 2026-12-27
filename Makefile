@@ -94,9 +94,29 @@ install-tools: ## Install development tools
 ##@ Assets
 
 .PHONY: icons
-icons: ## Draw the iOS icon from its SVG (requires rsvg-convert and ImageMagick)
+icons: ## Draw the iOS icon and the PNG logo from their SVG (requires rsvg-convert and ImageMagick)
 	rsvg-convert -w 180 -h 180 assets/logo/apple-touch-icon.svg \
 		| magick png:- -background '#090A0C' -alpha remove -alpha off -strip PNG24:assets/logo/apple-touch-icon.png
+	rsvg-convert -w 512 assets/logo/flipstim.svg | magick png:- -strip assets/logo/flipstim.png
+
+# The card draws its text with the fonts of the site: Chrome loads them, rsvg-convert would not.
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+
+.PHONY: card
+card: ## Draw the 1200 × 630 sharing card from its SVG (requires Google Chrome and ImageMagick)
+	"$(CHROME)" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+		--force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=2000 \
+		--screenshot="$(CURDIR)/target/og-card.png" "file://$(CURDIR)/assets/logo/og-card.svg"
+	magick target/og-card.png -strip PNG24:assets/logo/og.png
+
+# A capture of a game: SRC=path/to/capture NAME=game-what [WIDTH=1600]. Writes the capture and its
+# 640-pixel thumbnail to assets/images/, then declare them in src/content.rs.
+WIDTH ?= 1600
+
+.PHONY: capture
+capture: ## Convert a game capture to WebP: make capture SRC=… NAME=… (requires cwebp)
+	cwebp -quiet -q 80 -m 6 -metadata none -resize $(WIDTH) 0 "$(SRC)" -o assets/images/$(NAME).webp
+	cwebp -quiet -q 78 -m 6 -metadata none -resize 640 0 "$(SRC)" -o assets/images/$(NAME)-small.webp
 
 ##@ Git
 

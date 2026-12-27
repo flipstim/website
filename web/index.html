@@ -1,7 +1,8 @@
 {#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
     SPDX-License-Identifier: Apache-2.0
 
-    The home page: the heading with its readouts, the console and one panel per destination.
+    The home page: the heading with what the site offers, the way to the games and the readouts,
+    then the console and one panel per destination.
     Without a script, each destination is a link to its page and the first panel shows. With
     web/console.js, the console filters the destinations and a destination opens its panel here.
     Each panel carries its own header, with the number of its destination. -#}
@@ -12,10 +13,15 @@
 <p class="surtitre">{{ t.home.kicker }}</p>
 <h1><span>{{ t.home.title_start }}</span> <span class="titre-bloc">{{ t.home.title_end }}</span></h1>
 <div class="entete-pied">
-<p class="chapeau">{{ t.frame.description }}</p>
+<div class="accroche">
+<p class="chapeau">{{ t.home.lead }}</p>
+<a class="bouton" href="{{ Page::Games.path(lang) }}">{{ t.home.play }} <span aria-hidden="true">→</span></a>
+</div>
 <dl class="releves">
 <div><dt>{{ t.home.count_games }}</dt><dd>{{ "{:02}"|format(games.len()) }}</dd></div>
-<div><dt>{{ t.home.count_playable }}</dt><dd>{{ "{:02}"|format(self.playable()) }}</dd></div>
+{%- if let Some(date) = self.latest() %}
+<div><dt>{{ t.home.count_latest }}</dt><dd>{{ date }}</dd></div>
+{%- endif %}
 <div><dt>{{ t.home.count_languages }}</dt><dd>{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %}</dd></div>
 </dl>
 </div>

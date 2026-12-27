@@ -60,6 +60,11 @@ pub async fn bad_request() -> Response {
     security::security_headers(response).await
 }
 
+/// The address of the press kit in `lang`: its section of the studio page.
+fn press_kit(lang: Lang) -> String {
+    format!("{}#press", Page::Studio.path(lang))
+}
+
 /// The routes of the site, each game at the version this build knows. The local server serves
 /// them.
 pub fn router() -> Router {
@@ -72,7 +77,11 @@ pub fn router() -> Router {
 pub(crate) fn router_with(versions: Versions) -> Router {
     let mut router = Router::new();
     for lang in Lang::ALL {
-        for page in Page::ALL {
+        router = router.route(
+            lang.feed_path(),
+            get(move || async move { pages::feed(lang) }),
+        );
+        for page in Page::all() {
             router = router.route(
                 page.path(lang),
                 get(move |State(versions): State<Arc<Versions>>| async move {
@@ -87,18 +96,23 @@ pub(crate) fn router_with(versions: Versions) -> Router {
             "/fr",
             get(|| async { Redirect::permanent(Page::Home.path(Lang::Fr)) }),
         )
-        // The press page is gone and its logo is on the studio page: its addresses lead there.
+        // The press page is gone: its press kit is a section of the studio page.
         .route(
             "/press",
-            get(|| async { Redirect::permanent(Page::Studio.path(Lang::En)) }),
+            get(|| async { Redirect::permanent(&press_kit(Lang::En)) }),
         )
         .route(
             "/fr/presse",
-            get(|| async { Redirect::permanent(Page::Studio.path(Lang::Fr)) }),
+            get(|| async { Redirect::permanent(&press_kit(Lang::Fr)) }),
         )
+        .route("/sitemap.xml", get(pages::sitemap))
+        .route("/robots.txt", get(pages::robots))
         .route("/style.css", get(assets::style))
         .route("/console.js", get(assets::console_script))
         .route("/logo.svg", get(assets::logo))
+        .route("/logo.png", get(assets::logo_png))
+        .route("/og.png", get(assets::card))
+        .route("/images/{file}", get(assets::image))
         .route("/favicon.svg", get(assets::favicon))
         .route("/apple-touch-icon.png", get(assets::apple_touch_icon))
         .route("/fonts/{file}", get(assets::font))
