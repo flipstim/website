@@ -9,6 +9,7 @@ pub(super) const TEXTS: Texts = Texts {
         description: "Flipstim is a video game studio whose games are made by AI.",
         skip: "Skip to content",
         nav: "Main navigation",
+        languages: "Languages",
         games: "Games",
         journal: "Journal",
         studio: "Studio",
@@ -54,6 +55,7 @@ pub(super) const TEXTS: Texts = Texts {
         play_now: "Play now",
         breadcrumb: "Breadcrumb",
         captures: "Captures",
+        film: "The game in motion",
         download: "Full size",
         features: "What's inside",
         controls: "Controls",
@@ -68,6 +70,7 @@ pub(super) const TEXTS: Texts = Texts {
         description: "Flipstim's transmissions: what is new in each game, release after release.",
         empty: "No transmissions yet. The first one will come with the next release of a game.",
         all: "Full journal →",
+        read: "Read the article →",
     },
     studio: StudioTexts {
         label: "// OUTPUT · STUDIO",

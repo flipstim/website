@@ -3,10 +3,11 @@
 
 //! The HTML pages, the feeds of the journal and the files of the search engines. Each one is a
 //! template of `web/`, compiled into the binary by Askama, which escapes every value it writes:
-//! no text reaches a page as markup. The same template serves both languages: it reads its texts
+//! no text reaches a page as markup. The same template serves every language: it reads its texts
 //! from `t`, the texts of `lang`. Every page extends `web/base.html`, which reads `lang`, `t`,
 //! `current` and `versions`: its ticker says where each game stands, and its `<head>` gives the
 //! title, the description, the addresses and the sharing card of `current` ([`Page::title`]).
+use crate::articles::Article;
 use crate::content::{
     Capture, DESTINATIONS, Destination, GAMES, Game, POSTS, Post, SITE, Versions,
 };
@@ -14,7 +15,7 @@ use crate::i18n::{Lang, Page, Texts};
 use askama::Template;
 use axum::{
     extract::State,
-    http::{StatusCode, Uri, header},
+    http::{HeaderMap, StatusCode, Uri, header},
     response::{IntoResponse, Response},
 };
 use std::sync::Arc;
@@ -47,6 +48,10 @@ impl Page {
                 Some(game) => format!("{} · Flipstim", game.title),
                 None => "Flipstim".to_owned(),
             },
+            Self::Article(_) => match self.post() {
+                Some(post) => format!("{} · Flipstim", post.title.get(lang)),
+                None => format!("{} · Flipstim", t.frame.journal),
+            },
         }
     }
 
@@ -63,13 +68,18 @@ impl Page {
                 .game()
                 .and_then(|game| game.pitch.or(game.genre))
                 .map_or(t.games.description, |text| text.get(lang)),
+            Self::Article(_) => self
+                .post()
+                .map_or(t.journal.description, |post| post.summary.get(lang)),
         }
     }
 
-    /// The image of its sharing card: the cover of a game, or else `None` for the card of the
-    /// studio, `/og.png`.
+    /// The image of its sharing card: the cover of a game, of the page or of its article, or else
+    /// `None` for the card of the studio, `/og.png`.
     pub(crate) fn card(self) -> Option<&'static Capture> {
-        self.game().and_then(Game::cover)
+        self.game()
+            .or_else(|| self.post().and_then(Post::subject))
+            .and_then(Game::cover)
     }
 }
 
@@ -168,6 +178,40 @@ impl GamePage<'_> {
             data["genre"] = genre.get(lang).into();
         }
         if let Some(cover) = self.game.cover() {
+            data["image"] = format!("{SITE}{}", cover.src()).into();
+        }
+        data
+    }
+}
+
+/// The page of an article of the journal.
+#[derive(Template)]
+#[template(path = "article.html")]
+struct ArticlePage<'a> {
+    lang: Lang,
+    t: &'static Texts,
+    current: Option<Page>,
+    versions: &'a Versions,
+    post: &'static Post,
+    article: &'static Article,
+}
+
+impl ArticlePage<'_> {
+    /// What search engines read of the article: a schema.org `BlogPosting`, written as in
+    /// [`GamePage::structured_data`].
+    fn structured_data(&self) -> serde_json::Value {
+        let lang = self.lang;
+        let mut data = serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": self.post.title.get(lang),
+            "description": self.post.summary.get(lang),
+            "datePublished": self.post.date,
+            "url": format!("{SITE}{}", self.article.path.get(lang)),
+            "inLanguage": lang.code(),
+            "author": { "@type": "Organization", "name": "Flipstim", "url": SITE },
+        });
+        if let Some(cover) = self.post.subject().and_then(Game::cover) {
             data["image"] = format!("{SITE}{}", cover.src()).into();
         }
         data
@@ -296,6 +340,24 @@ pub(crate) fn page(page: Page, lang: Lang, versions: &Versions) -> Response {
             ),
             None => StatusCode::NOT_FOUND.into_response(),
         },
+        Page::Article(_) => match page
+            .post()
+            .and_then(|post| Some((post, post.article.as_ref()?)))
+        {
+            Some((post, article)) => render(
+                &ArticlePage {
+                    lang,
+                    t,
+                    current,
+                    versions,
+                    post,
+                    article,
+                },
+                StatusCode::OK,
+                CACHE_PAGE,
+            ),
+            None => StatusCode::NOT_FOUND.into_response(),
+        },
     }
 }
 
@@ -339,8 +401,21 @@ pub(crate) async fn robots() -> Response {
         .into_response()
 }
 
-/// Any address without a route: in French under `/fr/`, in English anywhere else.
-pub(crate) async fn not_found(State(versions): State<Arc<Versions>>, uri: Uri) -> Response {
+/// Any address without a route: a file of `public/` on the local server, or else the page of an
+/// unknown address, in the language of the address.
+pub(crate) async fn not_found(
+    State(versions): State<Arc<Versions>>,
+    uri: Uri,
+    #[cfg_attr(
+        target_arch = "wasm32",
+        expect(unused_variables, reason = "only the local server serves files")
+    )]
+    headers: HeaderMap,
+) -> Response {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(file) = crate::assets::file(uri.path(), &headers) {
+        return file;
+    }
     let lang = Lang::of_path(uri.path());
     let page = NotFoundPage {
         lang,

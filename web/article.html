@@ -1,0 +1,38 @@
+{#- SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+    SPDX-License-Identifier: Apache-2.0
+
+    The page of an article of the journal: its date, its title, its summary, its sections with
+    their captures, then the way to the game it is about and back to the journal. The structured
+    data goes through the json filter, as on the page of a game. -#}
+{% extends "base.html" %}
+{% block content %}
+<div class="cadre page fiche">
+<nav class="ariane" aria-label="{{ t.games.breadcrumb }}"><a href="{{ Page::Journal.path(lang) }}">{{ t.frame.journal }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ post.title.get(lang) }}</span></nav>
+<p class="surtitre"><time datetime="{{ post.date }}">{{ post.date }}</time></p>
+<h1>{{ post.title.get(lang) }}</h1>
+<p class="chapeau">{{ post.summary.get(lang) }}</p>
+<article class="article">
+{%- for section in article.sections %}
+{%- if let Some(title) = section.title %}
+<h2>{{ title.get(lang) }}</h2>
+{%- endif %}
+{%- for paragraph in section.paragraphs %}
+<p>{{ paragraph.get(lang) }}</p>
+{%- endfor %}
+{%- if let Some(name) = section.capture %}{% if let Some(game) = post.subject() %}{% if let Some(capture) = game.capture(name) %}
+<figure>
+<img src="{{ capture.src() }}" width="{{ capture.width }}" height="{{ capture.height }}" alt="{{ capture.alt.get(lang) }}" loading="lazy" decoding="async">
+<figcaption>{{ capture.caption.get(lang) }}</figcaption>
+</figure>
+{%- endif %}{% endif %}{% endif %}
+{%- endfor %}
+</article>
+<div class="fiche-actions">
+{%- if let Some(game) = post.subject() %}
+<a class="bouton" href="{{ game.page().path(lang) }}">{{ game.title }} <span aria-hidden="true">→</span></a>
+{%- endif %}
+<a class="lien-suite" href="{{ Page::Journal.path(lang) }}">{{ t.journal.all }}</a>
+</div>
+</div>
+<script type="application/ld+json">{{ self.structured_data()|json|safe }}</script>
+{% endblock %}

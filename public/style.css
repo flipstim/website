@@ -7,10 +7,10 @@
    Les encoches des éléments focusables sont dessinées par un ::before derrière leur contenu : un
    clip-path sur l'élément couperait son contour de focus.
    Les animations (le bandeau, les voyants, le balayage de la sortie) ne tournent que sous
-   html.anime, que pose web/console.js : sans script, rien ne bouge, et le bouton de la barre
+   html.anime, que pose public/console.js : sans script, rien ne bouge, et le bouton de la barre
    système les arrête. */
 
-/* Polices servies par le site (assets/fonts/, licence OFL) : jeu de caractères latin. */
+/* Polices servies par le site (public/fonts/, licence OFL) : jeu de caractères latin. */
 /* Un fichier variable : une déclaration pour les graisses 400 à 800. */
 @font-face{font-family:'Oxanium';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/oxanium-v21-latin.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-v23-latin-400.woff2) format('woff2')}
@@ -83,7 +83,8 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 
 /* Bandeau */
 .bandeau{border-bottom:1px solid var(--trait)}
-.bandeau-ligne{padding-block:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px}
+.bandeau-ligne{padding-block:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.bandeau-ligne .logo{margin-right:auto}
 .logo{display:flex;align-items:center;gap:14px;min-height:44px;color:var(--texte);text-decoration:none;font-weight:800;font-size:24px;letter-spacing:.32em}
 .logo:hover{color:var(--texte)}
 .nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -98,6 +99,11 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .raccourci::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);clip-path:var(--entaille-s)}
 .raccourci:hover::before{background:var(--texte)}
 .raccourci kbd{border-color:rgba(10,0,0,.45);color:var(--sur-accent)}
+/* Le choix de la langue : un code par langue, celle de la page soulignée de l'accent. */
+.langues ul{list-style:none;margin:0;padding:0;display:flex;align-items:center}
+.langues a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:44px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--doux);text-decoration:none}
+.langues a:hover{color:var(--texte)}
+.langues a[aria-current]{color:var(--texte);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
 
 /* Textes communs */
 .surtitre{margin:0;display:flex;align-items:center;gap:16px;text-wrap:balance;font-family:var(--mono);font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
@@ -129,7 +135,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .console::before,.console::after{content:"";position:absolute;z-index:-1;clip-path:var(--entaille)}
 .console::before{inset:0;background:var(--trait-fort)}
 .console::after{inset:1px;background:var(--surface)}
-/* The box takes the focus only to hand it to the field (web/console.js): no outline. */
+/* The box takes the focus only to hand it to the field (public/console.js): no outline. */
 .console:focus{outline:none}
 .console-titre{margin:0;display:flex;align-items:stretch;border-bottom:1px solid rgba(242,238,230,.16);font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--clair)}
 .console-titre .rayures{flex:0 0 40px}
@@ -155,7 +161,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .console-astuce{font-size:12px;color:var(--pale)}
 
 /* La sortie : quatre crochets de visée, et une ligne qui la balaie quand les animations tournent. */
-.sortie{flex:1.4 1 560px;min-width:0;min-height:620px;position:relative;overflow:hidden;padding:26px 28px 28px;background:linear-gradient(var(--accent),var(--accent)) top left/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top left/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/2px 26px no-repeat,var(--surface-2)}
+.sortie{scroll-margin-top:16px;flex:1.4 1 560px;min-width:0;min-height:620px;position:relative;overflow:hidden;padding:26px 28px 28px;background:linear-gradient(var(--accent),var(--accent)) top left/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top left/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/2px 26px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/26px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/2px 26px no-repeat,var(--surface-2)}
 .sortie::before{content:"";position:absolute;inset:0;display:none;pointer-events:none;background:linear-gradient(var(--accent),var(--accent)) 0 0/100% 2px no-repeat;opacity:.55}
 .panneau{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .panneau-entete{margin:0;width:100%;padding-bottom:14px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(242,238,230,.16);font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--pale)}
@@ -192,6 +198,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .jeu-jouable .statut::before,.statut-jouable::before{content:"● ";content:"● " / "";color:inherit}
 
 /* La page d'un jeu : le fil d'Ariane, l'en-tête et ses actions, puis une section par sujet. */
+.fiche h1{line-height:1.08}
 .fiche h2{font-size:32px}
 .ariane{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
 .ariane a{display:inline-flex;align-items:center;min-height:44px}
@@ -203,6 +210,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .captures figure{margin:0;display:flex;flex-direction:column;gap:10px}
 .captures img{display:block;width:100%;height:auto;border:1px solid var(--trait-fort)}
 .captures figcaption{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
+.film{display:block;width:100%;height:auto;border:1px solid var(--trait-fort);background:var(--surface)}
 .points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--clair)}
 .points li{position:relative;padding-left:24px}
 .points li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,30% 100%,0 70%)}
@@ -214,6 +222,14 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .autres li{display:flex;flex-direction:column}
 .autres a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:var(--texte);text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
 .autres a:hover{color:var(--accent)}
+
+/* Un article du journal : une colonne de texte, les captures sur toute sa largeur. */
+.article{width:100%;max-width:760px;display:flex;flex-direction:column;gap:20px}
+.article p{margin:0;font-size:19px;line-height:1.6;color:var(--clair)}
+.article h2{margin-top:24px}
+.article figure{margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.article img{display:block;width:100%;height:auto;border:1px solid var(--trait-fort)}
+.article figcaption{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
 
 /* Le kit presse de la page du studio : la fiche, puis les logos. */
 .presse{width:100%;margin-top:32px;padding-top:32px;border-top:1px solid var(--trait-fort);display:flex;flex-direction:column;align-items:flex-start;gap:20px;scroll-margin-top:24px}
@@ -237,7 +253,7 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 .pied a:hover{color:var(--texte)}
 .pied-ligne{padding-block:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--pale)}
 
-/* Animations : seulement sous html.anime (web/console.js). Le voyant clignote moins d'une fois
+/* Animations : seulement sous html.anime (public/console.js). Le voyant clignote moins d'une fois
    par seconde. */
 .anime .defilement-piste{animation:defile 48s linear infinite}
 .anime .voyant{animation:clignote 1.6s steps(1,end) infinite}
@@ -246,14 +262,43 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
 @keyframes clignote{50%{opacity:.25}}
 @keyframes balaye{to{background-position:0 100%}}
 
+/* Sans clavier : ni raccourci ni astuce, qui ne servent qu'à un clavier. */
+@media (hover:none) and (pointer:coarse){
+  .raccourci kbd,.console-astuce{display:none}
+}
+
 @media (max-width:640px){
+  /* L'en-tête tient en quatre lignes : l'annonce et le bouton des animations, le bandeau, le logo
+     et les langues, puis la navigation. */
+  .systeme-nom{display:none}
+  .systeme-ligne{flex-wrap:nowrap;gap:12px;letter-spacing:.06em}
+  .annonce{flex:1 1 auto;display:block;line-height:32px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .annonce-etiquette{margin-right:6px}
+  /* Le bouton des animations n'y montre que son signe ; son nom reste lu par les lecteurs d'écran. */
+  .mouvement{flex:0 0 auto;min-width:44px;padding:0;font-size:0;letter-spacing:0}
+  .mouvement::before,.mouvement[aria-pressed=true]::before{font-size:14px}
+  .mouvement::before{content:"▶";content:"▶" / ""}
+  .mouvement[aria-pressed=true]::before{content:"❚❚";content:"❚❚" / ""}
+  .bandeau-ligne{padding-block:6px 8px;gap:0 8px}
+  .logo{gap:8px;font-size:18px;letter-spacing:.12em}
+  .langues{order:1;margin-right:-8px}
+  .langues a{min-width:34px;font-size:12px;letter-spacing:.06em}
+  .bandeau-ligne .nav{order:2;width:100%}
+  .nav ul{flex-wrap:nowrap;justify-content:space-between}
   .accueil,.page{padding-block:40px 32px}
   .sortie{min-height:0;padding:20px}
   h2{font-size:40px}
-  .titre-bloc,.erreur h1{padding:0 18px 4px 12px}
-  .releves div{flex:1 1 auto;min-width:96px}
-  .nav ul{gap:0 2px}
-  .nav a{gap:4px;padding:0 6px;font-size:12px;letter-spacing:.06em}
+  .titre-bloc,.erreur h1{padding:4px 18px 4px 12px}
+  /* Les deux nombres sur une ligne, la date dessous. */
+  .releves div{flex:1 1 40%;min-width:96px}
+  .releves div:nth-child(2){order:1;flex-basis:100%}
+  .destination-indice{display:none}
+  .nav a{padding:0 2px;font-size:13px;letter-spacing:.04em}
+  .nav a:not(.raccourci)::before,.nav a:not(.raccourci)::after{content:none}
+  .nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
+  .accueil h1{font-size:clamp(26px,8.6vw,48px)}
+  .nav .raccourci{padding-inline:12px}
+  .article p{font-size:18px}
   .jeux li{grid-template-columns:auto minmax(0,1fr)}
   .jeux li::before{align-self:start}
   .jeux .vignette{grid-column:2;grid-row:1;max-width:320px}
@@ -263,5 +308,6 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
   .presse h2{font-size:32px}
   .fiche-studio div{grid-template-columns:1fr}
   .defilement .rayures{flex-basis:24px}
+  .defilement-piste{padding-block:5px;font-size:12px}
   .bande .rayures{flex-basis:48px}
 }

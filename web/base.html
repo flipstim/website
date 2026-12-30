@@ -3,8 +3,8 @@
 
     The frame of every page: head, system bar, ticker, header and footer, in the language `lang`,
     with its texts `t`. `current` is the page shown, `None` on the page of an unknown address: the
-    navigation marks it, and the switcher leads to the same page in the other language. The head
-    gives its title, its description, its address in both languages and its sharing card; the page
+    navigation marks it, and the switcher leads to the same page in the other languages. The head
+    gives its title, its description, its address in every language and its sharing card; the page
     of an unknown address has none of them, and asks search engines to skip it. The system bar
     links to the latest post of the journal. The ticker reads the games of the studio, so it says
     where each one stands. -#}
@@ -25,7 +25,9 @@
 <meta property="og:site_name" content="Flipstim">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{{ lang.locale() }}">
-<meta property="og:locale:alternate" content="{{ lang.other().locale() }}">
+{%- for other in Lang::ALL %}{% if other != lang %}
+<meta property="og:locale:alternate" content="{{ other.locale() }}">
+{%- endif %}{% endfor %}
 <meta property="og:url" content="{{ crate::content::SITE }}{{ page.path(lang) }}">
 <meta property="og:title" content="{{ page.title(lang) }}">
 <meta property="og:description" content="{{ page.description(lang) }}">
@@ -61,7 +63,7 @@
 <header class="bandeau">
 <div class="systeme">
 <div class="cadre systeme-ligne">
-<span aria-hidden="true"><span class="voyant">●</span> Flipstim // {{ lang.code() }}</span>
+<span class="systeme-nom" aria-hidden="true"><span class="voyant">●</span> Flipstim // {{ lang.code() }}</span>
 {%- if let Some(post) = crate::content::POSTS.first() %}
 <a class="annonce" href="{{ post.href(lang) }}"><span class="annonce-etiquette">{{ t.frame.news }}</span> {{ post.title.get(lang) }} <span aria-hidden="true">→</span></a>
 {%- endif %}
@@ -86,7 +88,13 @@
 <li><a href="{{ Page::Journal.path(lang) }}"{% if current == Some(Page::Journal) %} aria-current="page"{% endif %}>{{ t.frame.journal }}</a></li>
 <li><a href="{{ Page::Studio.path(lang) }}"{% if current == Some(Page::Studio) %} aria-current="page"{% endif %}>{{ t.frame.studio }}</a></li>
 <li><a class="raccourci" href="{{ Page::Home.path(lang) }}#console">{{ t.frame.console }} <kbd>⌘K</kbd></a></li>
-<li><a class="langue" href="{{ current.unwrap_or(Page::Home).path(lang.other()) }}" hreflang="{{ lang.other().code() }}" lang="{{ lang.other().code() }}">{{ lang.other().name() }}</a></li>
+</ul>
+</nav>
+<nav class="langues" aria-label="{{ t.frame.languages }}">
+<ul>
+{%- for other in Lang::ALL %}
+<li><a href="{{ current.unwrap_or(Page::Home).path(other) }}" hreflang="{{ other.code() }}" lang="{{ other.code() }}" aria-label="{{ other.name() }}"{% if other == lang %} aria-current="true"{% endif %}>{{ other.code() }}</a></li>
+{%- endfor %}
 </ul>
 </nav>
 </div>

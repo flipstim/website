@@ -22,6 +22,8 @@ repos:
     priority: 2
   - id: check-added-large-files
     name: "📁 filesystem /📝 files - check large files"
+    # The films of the games weigh more than 500 KB: a router test keeps each one under 3 MB.
+    exclude: "^public/videos/"
     priority: 20
   - id: check-case-conflict
     name: "📁 filesystem /📝 files - check case conflicts"
