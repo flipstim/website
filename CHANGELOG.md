@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/flipstim/website/compare/flipstim-v0.3.0...flipstim-v0.4.0) (2026-12-30)
+
+
+### 🚀 Features
+
+* add game pages, captures, feeds and a press kit ([#13](https://github.com/flipstim/website/issues/13)) ([082ecd2](https://github.com/flipstim/website/commit/082ecd2f5566b24dd19336922e53a0df7b3ff364))
+* show the games in motion, in four languages, without waiting for GitHub ([#15](https://github.com/flipstim/website/issues/15)) ([58f6bfe](https://github.com/flipstim/website/commit/58f6bfe098b7569709d6dd29b0e12ab779656e6d))
+
 ## [0.3.0](https://github.com/flipstim/website/compare/flipstim-v0.2.0...flipstim-v0.3.0) (2026-12-26)
 
 
