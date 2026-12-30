@@ -13,8 +13,18 @@
     // `wrangler dev` builds again when a file of these directories changes.
     "watch_dir": [
       "src",
-      "web",
-      "assets"
+      "web"
+    ]
+  },
+  // Cloudflare serves the files of public/ itself, with the headers of public/_headers: they are
+  // not in the Wasm module and do not run the Worker. An address without a file reaches the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The films go through the Worker, which answers the byte ranges Safari asks for
+    // (src/range.rs): Cloudflare would answer the whole file.
+    "run_worker_first": [
+      "/videos/*"
     ]
   },
   "observability": {

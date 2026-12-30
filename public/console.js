@@ -7,7 +7,8 @@
 //   #console, where the Console link of the header leads;
 // - on the home page, the field filters the destinations, and a destination opens its panel
 //   beside the console instead of leaving the page. A click with a modifier still opens the page;
-// - the animations of the frame run, and the button of the system bar stops them.
+// - the animations of the frame run, and the button of the system bar stops them;
+// - on the page of a game, its film plays while it shows, unless the animations are stopped.
 'use strict';
 
 (() => {
@@ -33,6 +34,35 @@
   const root = document.documentElement;
   const motion = document.getElementById('mouvement');
   const MOTION_KEY = 'flipstim-animations';
+  const film = document.querySelector('video.film');
+  let filmShows = false;
+  // The film follows the animations: it plays while it shows on the screen. A visitor who pauses
+  // it with its own controls keeps it paused.
+  let filmStopped = false;
+  let filmPausedHere = false;
+  const playFilm = () => {
+    if (!film) return;
+    if (filmShows && !filmStopped && root.classList.contains('anime')) {
+      // Refused by the browser (battery saver): the poster and the controls stay.
+      film.play().catch(() => {});
+    } else if (!film.paused) {
+      filmPausedHere = true;
+      film.pause();
+    }
+  };
+  if (film) {
+    film.addEventListener('pause', () => {
+      filmStopped = !filmPausedHere;
+      filmPausedHere = false;
+    });
+    film.addEventListener('play', () => {
+      filmStopped = false;
+    });
+    new IntersectionObserver((entries) => {
+      filmShows = entries.at(-1).isIntersecting;
+      playFilm();
+    }, { threshold: 0.4 }).observe(film);
+  }
   const remembered = () => {
     try {
       return window.localStorage.getItem(MOTION_KEY);
@@ -43,6 +73,7 @@
   const animate = (on) => {
     root.classList.toggle('anime', on);
     if (motion) motion.setAttribute('aria-pressed', String(on));
+    playFilm();
   };
   const choice = remembered();
   animate(choice === null ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches : choice === 'on');
@@ -80,6 +111,13 @@
     }
   };
 
+  // On a narrow screen the output is under the console: the chosen panel would open out of sight.
+  const output = document.querySelector('.sortie');
+  const show = () => {
+    if (output.getBoundingClientRect().top < console_.getBoundingClientRect().bottom) return;
+    output.scrollIntoView({ behavior: root.classList.contains('anime') ? 'smooth' : 'auto', block: 'start' });
+  };
+
   const visible = () => links.filter((link) => !link.parentElement.hidden);
 
   for (const link of links) {
@@ -87,6 +125,7 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       open(link.dataset.panel);
+      show();
     });
   }
 
@@ -102,7 +141,8 @@
       if (!first) return;
       event.preventDefault();
       open(first.dataset.panel);
-      first.focus();
+      first.focus({ preventScroll: true });
+      show();
     } else if (event.key === 'Escape' && field.value !== '') {
       field.value = '';
       field.dispatchEvent(new Event('input'));

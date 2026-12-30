@@ -3,9 +3,9 @@
 
     The list of the posts, included by the journal and by the journal panel of the home page. Each
     post carries its slug as its id: the system bar, the feeds and the pages of the games link to
-    it in the journal. -#}
+    it in the journal. A post with an article leads to its page. -#}
 <ul class="liste">
 {% for post in posts %}
-<li id="{{ post.slug }}"><span class="liste-meta">{{ post.date }}</span><span class="liste-titre">{{ post.title.get(lang) }}</span><span class="texte-doux">{{ post.summary.get(lang) }}</span></li>
+<li id="{{ post.slug }}"><span class="liste-meta">{{ post.date }}</span>{% if post.article.is_some() %}<a class="liste-titre" href="{{ post.href(lang) }}">{{ post.title.get(lang) }}</a>{% else %}<span class="liste-titre">{{ post.title.get(lang) }}</span>{% endif %}<span class="texte-doux">{{ post.summary.get(lang) }}</span>{% if post.article.is_some() %}<a class="jouer" href="{{ post.href(lang) }}">{{ t.journal.read }}</a>{% endif %}</li>
 {% endfor %}
 </ul>

@@ -5,12 +5,12 @@ name: Build / Rust
 
 on:
   pull_request:
-    # Every path the build or the tests read: the code, the templates and files of web/ that
-    # askama and include_str! compile in, the fonts and logos of assets/, and the toolchain.
+    # Every path the build or the tests read: the code, the templates of web/ that askama
+    # compiles in, the files of public/, and the toolchain.
     paths:
     - "src/**"
     - "web/**"
-    - "assets/**"
+    - "public/**"
     - "hack/**"
     - "askama.toml"
     - "Cargo.toml"

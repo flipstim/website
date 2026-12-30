@@ -4,7 +4,7 @@
     The home page: the heading with what the site offers, the way to the games and the readouts,
     then the console and one panel per destination.
     Without a script, each destination is a link to its page and the first panel shows. With
-    web/console.js, the console filters the destinations and a destination opens its panel here.
+    public/console.js, the console filters the destinations and a destination opens its panel here.
     Each panel carries its own header, with the number of its destination. -#}
 {% extends "base.html" %}
 {% block content %}
@@ -22,7 +22,7 @@
 {%- if let Some(date) = self.latest() %}
 <div><dt>{{ t.home.count_latest }}</dt><dd>{{ date }}</dd></div>
 {%- endif %}
-<div><dt>{{ t.home.count_languages }}</dt><dd>{% for other in Lang::ALL %}{{ other.code() }}{% if !loop.last %} · {% endif %}{% endfor %}</dd></div>
+<div><dt>{{ t.home.count_languages }}</dt><dd>{{ "{:02}"|format(Lang::ALL.len()) }}</dd></div>
 </dl>
 </div>
 </div>

@@ -22,3 +22,5 @@ Makefile eol=lf
 *.eot binary
 *.ttf binary
 *.otf binary
+*.webp binary
+*.mp4 binary

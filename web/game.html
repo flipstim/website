@@ -2,7 +2,7 @@
     SPDX-License-Identifier: Apache-2.0
 
     The page of a game: its genre, its pitch and the link to the site where it is played, its
-    captures, what is in it and its controls, its news from the journal and the other games. A
+    film and its captures, what is in it and its controls, its news from the journal and the other games. A
     section without content does not show: a game without captures has no captures section. The
     structured data, a schema.org VideoGame, goes through the json filter, which escapes `<`, `>`,
     `&` and `'`: it cannot close its element. -#}
@@ -23,6 +23,9 @@
 <a class="bouton" href="{{ url }}">{{ t.games.play_now }} <span aria-hidden="true">↗</span></a>
 {%- endif %}
 </div>
+{%- if let Some(film) = game.film %}
+<video class="film" src="{{ film.src() }}" poster="{{ film.poster() }}" width="{{ film.width }}" height="{{ film.height }}" aria-label="{{ t.games.film }} · {{ film.alt.get(lang) }}" controls muted loop playsinline preload="none"></video>
+{%- endif %}
 {%- if !game.captures.is_empty() %}
 
 <section class="fiche-section" aria-labelledby="captures">
@@ -30,7 +33,7 @@
 <div class="captures">
 {%- for capture in game.captures %}
 <figure>
-<img src="{{ capture.src() }}" width="{{ capture.width }}" height="{{ capture.height }}" alt="{{ capture.alt.get(lang) }}"{% if !loop.first %} loading="lazy"{% endif %} decoding="async">
+<img src="{{ capture.src() }}" width="{{ capture.width }}" height="{{ capture.height }}" alt="{{ capture.alt.get(lang) }}" loading="lazy" decoding="async">
 <figcaption>{{ capture.caption.get(lang) }} · <a href="{{ capture.src() }}">{{ t.games.download }}</a></figcaption>
 </figure>
 {%- endfor %}

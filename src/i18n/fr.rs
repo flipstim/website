@@ -10,6 +10,7 @@ pub(super) const TEXTS: Texts = Texts {
                       intelligences artificielles.",
         skip: "Aller au contenu",
         nav: "Navigation principale",
+        languages: "Langues",
         games: "Jeux",
         journal: "Journal",
         studio: "Studio",
@@ -55,6 +56,7 @@ pub(super) const TEXTS: Texts = Texts {
         play_now: "Jouer maintenant",
         breadcrumb: "Fil d'Ariane",
         captures: "Captures",
+        film: "Le jeu en mouvement",
         download: "Taille réelle",
         features: "Au programme",
         controls: "Commandes",
@@ -71,6 +73,7 @@ pub(super) const TEXTS: Texts = Texts {
         empty: "Aucune transmission pour l'instant. La première arrivera avec la prochaine sortie \
                 d'un jeu.",
         all: "Tout le journal →",
+        read: "Lire l'article →",
     },
     studio: StudioTexts {
         label: "// SORTIE · STUDIO",

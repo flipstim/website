@@ -1,17 +1,20 @@
 // SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
-//! The two languages of the site: English at the root, French under `/fr/`. Every page has one
-//! address per language, given by [`Page::path`], which the router, the navigation and the
-//! language switcher all read. The texts of the pages are one [`Texts`] constant per language,
-//! in `en.rs` and `fr.rs`: a text missing in one language does not compile.
+//! The languages of the site, the four its games speak: English at the root, French under `/fr/`,
+//! Spanish under `/es/` and Basque under `/eu/`. Every page has one address per language, given by
+//! [`Page::path`], which the router, the navigation and the language switcher all read. The texts
+//! of the pages are one [`Texts`] constant per language, in `en.rs`, `fr.rs`, `es.rs` and `eu.rs`:
+//! a text missing in one language does not compile.
 //!
 //! The methods the templates call with a language take it as `impl Borrow<Lang>`: Askama passes
 //! the arguments of a call by reference (`&self.lang`), Rust code by value.
 mod en;
+mod es;
+mod eu;
 mod fr;
 
-use crate::content::{GAMES, Game};
+use crate::content::{GAMES, Game, POSTS, Post};
 use std::borrow::Borrow;
 
 /// A language of the site.
@@ -19,17 +22,21 @@ use std::borrow::Borrow;
 pub(crate) enum Lang {
     En,
     Fr,
+    Es,
+    Eu,
 }
 
 impl Lang {
     /// Every language, the default one first.
-    pub(crate) const ALL: [Self; 2] = [Self::En, Self::Fr];
+    pub(crate) const ALL: [Self; 4] = [Self::En, Self::Fr, Self::Es, Self::Eu];
 
     /// Its code, for the `lang` and `hreflang` attributes.
     pub(crate) const fn code(self) -> &'static str {
         match self {
             Self::En => "en",
             Self::Fr => "fr",
+            Self::Es => "es",
+            Self::Eu => "eu",
         }
     }
 
@@ -38,14 +45,8 @@ impl Lang {
         match self {
             Self::En => "English",
             Self::Fr => "Français",
-        }
-    }
-
-    /// The other language: the one the switcher leads to.
-    pub(crate) const fn other(self) -> Self {
-        match self {
-            Self::En => Self::Fr,
-            Self::Fr => Self::En,
+            Self::Es => "Español",
+            Self::Eu => "Euskara",
         }
     }
 
@@ -54,6 +55,8 @@ impl Lang {
         match self {
             Self::En => "en_US",
             Self::Fr => "fr_FR",
+            Self::Es => "es_ES",
+            Self::Eu => "eu_ES",
         }
     }
 
@@ -62,6 +65,8 @@ impl Lang {
         match self {
             Self::En => "/feed.xml",
             Self::Fr => "/fr/feed.xml",
+            Self::Es => "/es/feed.xml",
+            Self::Eu => "/eu/feed.xml",
         }
     }
 
@@ -70,16 +75,27 @@ impl Lang {
         match self {
             Self::En => &en::TEXTS,
             Self::Fr => &fr::TEXTS,
+            Self::Es => &es::TEXTS,
+            Self::Eu => &eu::TEXTS,
         }
     }
 
-    /// The language of an address: French under `/fr/`, English anywhere else.
-    pub(crate) fn of_path(path: &str) -> Self {
-        if path.starts_with("/fr/") {
-            Self::Fr
-        } else {
-            Self::En
+    /// The start of its addresses: `/fr/`. English has none: it is the rest of the site.
+    pub(crate) const fn prefix(self) -> Option<&'static str> {
+        match self {
+            Self::En => None,
+            Self::Fr => Some("/fr/"),
+            Self::Es => Some("/es/"),
+            Self::Eu => Some("/eu/"),
         }
+    }
+
+    /// The language of an address: French under `/fr/`, English under no other prefix.
+    pub(crate) fn of_path(path: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|lang| lang.prefix().is_some_and(|prefix| path.starts_with(prefix)))
+            .unwrap_or(Self::En)
     }
 }
 
@@ -92,14 +108,35 @@ pub(crate) enum Page {
     Studio,
     /// The page of a game: its index in [`GAMES`]. [`Game::page`] gives it.
     Game(usize),
+    /// The page of a post of the journal that has an article: its index in [`POSTS`].
+    Article(usize),
 }
 
 impl Page {
-    /// Every page of the site: the pages of the navigation, then the page of each game.
+    /// Every page of the site: the pages of the navigation, then the page of each game and of each
+    /// article.
     pub(crate) fn all() -> impl Iterator<Item = Self> {
         [Self::Home, Self::Games, Self::Journal, Self::Studio]
             .into_iter()
             .chain((0..GAMES.len()).map(Self::Game))
+            .chain(Self::articles())
+    }
+
+    /// The page of each article of the journal.
+    fn articles() -> impl Iterator<Item = Self> {
+        POSTS
+            .iter()
+            .enumerate()
+            .filter(|(_, post)| post.article.is_some())
+            .map(|(index, _)| Self::Article(index))
+    }
+
+    /// The post of the page, for the page of an article.
+    pub(crate) fn post(self) -> Option<&'static Post> {
+        match self {
+            Self::Article(index) => POSTS.get(index),
+            _ => None,
+        }
     }
 
     /// The game of the page, for the page of a game.
@@ -121,17 +158,31 @@ impl Page {
             (Self::Games, Lang::Fr) => "/fr/jeux",
             (Self::Journal, Lang::Fr) => "/fr/journal",
             (Self::Studio, Lang::Fr) => "/fr/studio",
+            (Self::Home, Lang::Es) => "/es/",
+            (Self::Games, Lang::Es) => "/es/juegos",
+            (Self::Journal, Lang::Es) => "/es/diario",
+            (Self::Studio, Lang::Es) => "/es/estudio",
+            (Self::Home, Lang::Eu) => "/eu/",
+            (Self::Games, Lang::Eu) => "/eu/jokoak",
+            (Self::Journal, Lang::Eu) => "/eu/egunkaria",
+            (Self::Studio, Lang::Eu) => "/eu/estudioa",
             (Self::Game(index), lang) => GAMES[index].path.get(lang),
+            (Self::Article(index), lang) => match &POSTS[index].article {
+                Some(article) => article.path.get(lang),
+                None => Self::Journal.path(lang),
+            },
         }
     }
 }
 
-/// A text of the content (a game, a destination, a post) in both languages, side by side: an
-/// entry cannot exist in one language only.
+/// A text of the content (a game, a destination, a post) in every language, side by side: an
+/// entry cannot miss one.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Tr {
     pub(crate) en: &'static str,
     pub(crate) fr: &'static str,
+    pub(crate) es: &'static str,
+    pub(crate) eu: &'static str,
 }
 
 impl Tr {
@@ -140,6 +191,8 @@ impl Tr {
         match lang.borrow() {
             Lang::En => self.en,
             Lang::Fr => self.fr,
+            Lang::Es => self.es,
+            Lang::Eu => self.eu,
         }
     }
 }
@@ -164,6 +217,8 @@ pub(crate) struct FrameTexts {
     pub(crate) skip: &'static str,
     /// The name of the main navigation.
     pub(crate) nav: &'static str,
+    /// The name of the language switcher.
+    pub(crate) languages: &'static str,
     /// The entries of the navigation, also the start of the title of their page.
     pub(crate) games: &'static str,
     pub(crate) journal: &'static str,
@@ -236,6 +291,8 @@ pub(crate) struct GamesTexts {
     /// The page of a game: the name of its breadcrumb, then the headings of its sections.
     pub(crate) breadcrumb: &'static str,
     pub(crate) captures: &'static str,
+    /// The name of the film of the game.
+    pub(crate) film: &'static str,
     /// The link under a capture to its full image.
     pub(crate) download: &'static str,
     pub(crate) features: &'static str,
@@ -256,6 +313,8 @@ pub(crate) struct JournalTexts {
     pub(crate) empty: &'static str,
     /// The link from the page of a game to the whole journal.
     pub(crate) all: &'static str,
+    /// The link from the journal to the page of an article.
+    pub(crate) read: &'static str,
 }
 
 /// What the studio is: its page and its panel of the home page.

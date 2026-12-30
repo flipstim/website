@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The routes through `tower::ServiceExt::oneshot`, without a socket: the status, the headers and
-//! what a page holds for a browser without JavaScript, in both languages.
+//! what a page holds for a browser without JavaScript, in every language.
 use crate::content::{DESTINATIONS, GAMES, POSTS, SITE, THUMBNAIL_WIDTH, Versions};
 use crate::i18n::{Lang, Page};
 use crate::{router, router_with};
@@ -22,6 +22,11 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/games/last-cabin", "en", "Last Cabin"),
     ("/games/txapela", "en", "Txapela"),
     ("/games/tuckline", "en", "Tuckline"),
+    (
+        "/journal/how-last-cabin-was-made",
+        "en",
+        "How Last Cabin was made",
+    ),
     ("/fr/", "fr", "Basculez dans d&#39;autres sens."),
     ("/fr/jeux", "fr", "Les jeux"),
     ("/fr/journal", "fr", "Les transmissions"),
@@ -29,15 +34,54 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/fr/jeux/last-cabin", "fr", "Last Cabin"),
     ("/fr/jeux/txapela", "fr", "Txapela"),
     ("/fr/jeux/tuckline", "fr", "Tuckline"),
+    (
+        "/fr/journal/comment-last-cabin-a-ete-fait",
+        "fr",
+        "Comment Last Cabin a été fait",
+    ),
+    ("/es/", "es", "Salta a otros sentidos."),
+    ("/es/juegos", "es", "Los juegos"),
+    ("/es/diario", "es", "Las transmisiones"),
+    ("/es/estudio", "es", "Hecho por IA"),
+    ("/es/juegos/last-cabin", "es", "Last Cabin"),
+    ("/es/juegos/txapela", "es", "Txapela"),
+    ("/es/juegos/tuckline", "es", "Tuckline"),
+    (
+        "/es/diario/como-se-hizo-last-cabin",
+        "es",
+        "Cómo se hizo Last Cabin",
+    ),
+    ("/eu/", "eu", "Murgildu beste zentzumenetan."),
+    ("/eu/jokoak", "eu", "Jokoak"),
+    ("/eu/egunkaria", "eu", "Transmisioak"),
+    ("/eu/estudioa", "eu", "AAk egina"),
+    ("/eu/jokoak/last-cabin", "eu", "Last Cabin"),
+    ("/eu/jokoak/txapela", "eu", "Txapela"),
+    ("/eu/jokoak/tuckline", "eu", "Tuckline"),
+    (
+        "/eu/egunkaria/nola-egin-zen-last-cabin",
+        "eu",
+        "Nola egin zen Last Cabin",
+    ),
 ];
 
 /// The files that are not pages, written by the site: the feeds of the journal and the files of
 /// the search engines.
-const FEEDS: [&str; 4] = ["/feed.xml", "/fr/feed.xml", "/sitemap.xml", "/robots.txt"];
+const FEEDS: [&str; 6] = [
+    "/feed.xml",
+    "/fr/feed.xml",
+    "/es/feed.xml",
+    "/eu/feed.xml",
+    "/sitemap.xml",
+    "/robots.txt",
+];
 
 /// The language of a `PAGES` entry.
 fn lang_of(code: &str) -> Lang {
-    if code == "fr" { Lang::Fr } else { Lang::En }
+    Lang::ALL
+        .into_iter()
+        .find(|lang| lang.code() == code)
+        .unwrap_or_else(|| panic!("no language {code}"))
 }
 
 /// The value of the attribute `name` of every element of `html` that starts with `start`, such
@@ -86,7 +130,21 @@ fn webp_size(bytes: &[u8]) -> (u32, u32) {
 }
 
 /// The home page of each language.
-const HOMES: [(&str, Lang); 2] = [("/", Lang::En), ("/fr/", Lang::Fr)];
+const HOMES: [(&str, Lang); 4] = [
+    ("/", Lang::En),
+    ("/fr/", Lang::Fr),
+    ("/es/", Lang::Es),
+    ("/eu/", Lang::Eu),
+];
+
+/// The pages that list the games: the catalogue and the home page of each language.
+fn catalogues() -> impl Iterator<Item = (&'static str, Lang)> {
+    Lang::ALL.into_iter().flat_map(|lang| {
+        [Page::Games, Page::Home]
+            .into_iter()
+            .map(move |page| (page.path(lang), lang))
+    })
+}
 
 /// Asks the router of the local server for `path` and returns the status, the headers and the
 /// body of its answer.
@@ -144,11 +202,16 @@ fn heading(html: &str) -> String {
     text
 }
 
-/// Where the language switcher of `html` leads.
-fn switcher(html: &str) -> String {
-    let start = "<a class=\"langue\" href=\"";
-    let at = html.find(start).expect("a page should hold the switcher") + start.len();
-    html[at..].split('"').next().unwrap_or_default().to_owned()
+/// Where the language switcher of `html` leads, for each language: its code and the address.
+fn switcher(html: &str) -> Vec<(&str, &str)> {
+    let list = html
+        .split("<nav class=\"langues\"")
+        .nth(1)
+        .and_then(|rest| rest.split("</nav>").next())
+        .expect("a page should hold the switcher");
+    let links = values(list, "<a", "href");
+    let codes = values(list, "<a", "hreflang");
+    codes.into_iter().zip(links).collect()
 }
 
 /// Whether `html` holds an event handler attribute, such as ` onclick=`.
@@ -213,13 +276,15 @@ async fn every_page_answers_its_html_in_its_language_with_the_security_headers()
     }
 }
 
-/// The French home page is `/fr/`: `/fr` leads there for good.
+/// The home page of a language is `/fr/`: `/fr` leads there for good.
 #[tokio::test]
-async fn the_french_root_leads_to_the_french_home_page() {
-    let (status, headers, _) = get("/fr").await;
-    assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
-    assert_eq!(header_of(&headers, &header::LOCATION), "/fr/");
-    assert_security_headers("/fr", &headers);
+async fn the_root_of_a_language_leads_to_its_home_page() {
+    for (root, home) in [("/fr", "/fr/"), ("/es", "/es/"), ("/eu", "/eu/")] {
+        let (status, headers, _) = get(root).await;
+        assert_eq!(status, StatusCode::PERMANENT_REDIRECT, "{root}");
+        assert_eq!(header_of(&headers, &header::LOCATION), home, "{root}");
+        assert_security_headers(root, &headers);
+    }
 }
 
 /// The press page is gone and its press kit is a section of the studio page: its addresses, in
@@ -244,10 +309,11 @@ async fn the_press_page_leads_to_the_press_kit_of_the_studio_page() {
 }
 
 /// The press kit of the studio page offers the logo in SVG and in PNG, and leads to the page of
-/// every game, which holds its captures, in both languages.
+/// every game, which holds its captures, in every language.
 #[tokio::test]
 async fn the_press_kit_offers_the_logo_and_leads_to_every_game() {
-    for (path, lang) in [("/studio", Lang::En), ("/fr/studio", Lang::Fr)] {
+    for lang in Lang::ALL {
+        let path = Page::Studio.path(lang);
         let (_, _, html) = page(path).await;
         assert!(
             html.contains("<a class=\"bouton\" href=\"/logo.svg\" download=\"flipstim.svg\">"),
@@ -265,12 +331,14 @@ async fn the_press_kit_offers_the_logo_and_leads_to_every_game() {
 }
 
 /// An unknown address answers a 404 in the language of the address, never kept, whose switcher
-/// leads to the home page of the other language.
+/// leads to the home page of each language.
 #[tokio::test]
 async fn the_page_of_an_unknown_address_is_a_404_in_its_language_never_kept() {
-    for (path, lang, expected, other_home) in [
-        ("/nulle-part", "en", "Signal lost.", "/fr/"),
-        ("/fr/nulle-part", "fr", "Signal perdu.", "/"),
+    for (path, lang, expected) in [
+        ("/nulle-part", "en", "Signal lost."),
+        ("/fr/nulle-part", "fr", "Signal perdu."),
+        ("/es/nulle-part", "es", "Señal perdida."),
+        ("/eu/nulle-part", "eu", "Seinalea galduta."),
     ] {
         let (status, headers, html) = page(path).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
@@ -282,7 +350,8 @@ async fn the_page_of_an_unknown_address_is_a_404_in_its_language_never_kept() {
         assert_security_headers(path, &headers);
         assert!(html.contains(&format!("<html lang=\"{lang}\">")), "{path}");
         assert_eq!(heading(&html), expected, "{path}");
-        assert_eq!(switcher(&html), other_home, "{path}");
+        let homes = HOMES.map(|(home, lang)| (lang.code(), home));
+        assert_eq!(switcher(&html), homes, "{path}");
     }
 }
 
@@ -304,20 +373,34 @@ async fn a_request_with_an_invalid_address_is_a_400_with_the_security_headers() 
     assert_security_headers("an invalid address", &headers);
 }
 
-/// The switcher of every page leads to the same page in the other language, whose switcher leads
-/// back.
+/// The switcher of every page leads to the same page in every language, its own marked: each of
+/// those pages has the same switcher.
 #[tokio::test]
-async fn the_switcher_leads_to_the_same_page_in_the_other_language() {
+async fn the_switcher_leads_to_the_same_page_in_every_language() {
     for (path, lang, _) in PAGES {
         let (_, _, html) = page(path).await;
-        let other = switcher(&html);
-        let (status, _, other_html) = page(&other).await;
-        assert_eq!(status, StatusCode::OK, "{path} → {other}");
-        assert!(
-            !other_html.contains(&format!("<html lang=\"{lang}\">")),
-            "{path} → {other}: the same language"
-        );
-        assert_eq!(switcher(&other_html), *path, "{other} does not lead back");
+        let links = switcher(&html);
+        let codes: Vec<&str> = links.iter().map(|(code, _)| *code).collect();
+        assert_eq!(codes, Lang::ALL.map(Lang::code), "{path}");
+        assert!(links.contains(&(lang, path)), "{path}: not its own address");
+        let own = format!("hreflang=\"{lang}\" lang=\"{lang}\"");
+        for link in html.split("<a ").filter(|link| link.contains("hreflang")) {
+            let tag = link.split('>').next().unwrap_or_default();
+            assert_eq!(
+                tag.contains("aria-current"),
+                tag.contains(&own),
+                "{path}: {tag}"
+            );
+        }
+        for (code, other) in &links {
+            let (status, _, other_html) = page(other).await;
+            assert_eq!(status, StatusCode::OK, "{path} → {other}");
+            assert!(
+                other_html.contains(&format!("<html lang=\"{code}\">")),
+                "{path} → {other}: not in {code}"
+            );
+            assert_eq!(switcher(&other_html), links, "{path} → {other}");
+        }
     }
 }
 
@@ -366,8 +449,8 @@ async fn the_console_works_without_javascript() {
     }
 }
 
-/// Every destination of the console leads to a page of the site that answers, in both
-/// languages: no link of the console leads to a 404.
+/// Every destination of the console leads to a page of the site that answers, in every
+/// language: no link of the console leads to a 404.
 #[tokio::test]
 async fn every_destination_has_its_page() {
     for lang in Lang::ALL {
@@ -393,18 +476,13 @@ async fn no_page_shows_the_stack_or_links_to_the_code() {
     }
 }
 
-/// Every game shows in the catalogue and in the games panel of the home page, in both languages,
+/// Every game shows in the catalogue and in the games panel of the home page, in every language,
 /// its title leading to its page, after the thumbnail of its first capture or, without one, the
 /// empty frame. A game not yet described shows its title and status only: no empty genre, no
 /// empty pitch.
 #[tokio::test]
 async fn every_game_shows_on_the_catalogue_and_the_home_page() {
-    for (path, lang) in [
-        ("/games", Lang::En),
-        ("/", Lang::En),
-        ("/fr/jeux", Lang::Fr),
-        ("/fr/", Lang::Fr),
-    ] {
+    for (path, lang) in catalogues() {
         let (_, _, html) = page(path).await;
         for game in GAMES {
             let class = if game.is_playable() {
@@ -464,7 +542,7 @@ async fn every_playable_game_links_to_its_site() {
             game.title
         );
     }
-    for path in ["/games", "/", "/fr/jeux", "/fr/"] {
+    for (path, _) in catalogues() {
         let (_, _, html) = page(path).await;
         for game in &playable {
             let link = format!(
@@ -501,7 +579,7 @@ async fn every_playable_game_links_to_its_site() {
 async fn the_ticker_and_the_readouts_follow_the_games() {
     for (path, lang, _) in PAGES {
         let (_, _, html) = page(path).await;
-        let lang = if *lang == "fr" { Lang::Fr } else { Lang::En };
+        let lang = lang_of(lang);
         for game in GAMES {
             let fact = format!(
                 "{} · {} //",
@@ -543,9 +621,9 @@ async fn every_page_shows_the_versions_read_from_github() {
     let paths = PAGES
         .iter()
         .map(|(path, lang, _)| (*path, *lang))
-        .chain([("/nulle-part", "en"), ("/fr/nulle-part", "fr")]);
+        .chain([("/nulle-part", "en"), ("/eu/nulle-part", "eu")]);
     for (path, lang) in paths {
-        let lang = if lang == "fr" { Lang::Fr } else { Lang::En };
+        let lang = lang_of(lang);
         let (_, _, body) = get_from(router_with(versions.clone()), path).await;
         let html = String::from_utf8(body).expect("a page should be UTF-8");
         let read = tuckline.status(lang, &versions);
@@ -559,12 +637,7 @@ async fn every_page_shows_the_versions_read_from_github() {
             assert!(html.contains(&fact), "{path}: the ticker misses {fact:?}");
         }
     }
-    for path in ["/games", "/", "/fr/jeux", "/fr/"] {
-        let lang = if path.starts_with("/fr/") {
-            Lang::Fr
-        } else {
-            Lang::En
-        };
+    for (path, lang) in catalogues() {
         let (_, _, body) = get_from(router_with(versions.clone()), path).await;
         let html = String::from_utf8(body).expect("a page should be UTF-8");
         let status = format!(
@@ -587,6 +660,8 @@ async fn the_files_answer_with_their_type() {
         ("/og.png", "image/png"),
         ("/feed.xml", "application/atom+xml; charset=utf-8"),
         ("/fr/feed.xml", "application/atom+xml; charset=utf-8"),
+        ("/es/feed.xml", "application/atom+xml; charset=utf-8"),
+        ("/eu/feed.xml", "application/atom+xml; charset=utf-8"),
         ("/sitemap.xml", "application/xml; charset=utf-8"),
         ("/robots.txt", "text/plain; charset=utf-8"),
     ] {
@@ -664,7 +739,7 @@ async fn every_font_of_the_style_sheet_is_served() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-/// The page of the navigation is marked, and only that one, in both languages.
+/// The page of the navigation is marked, and only that one, in every language.
 #[tokio::test]
 async fn the_navigation_marks_the_current_page() {
     for (path, link) in [
@@ -687,7 +762,7 @@ async fn the_navigation_marks_the_current_page() {
     }
 }
 
-/// The page of every game is under the catalogue, with the same name in both languages, and no
+/// The page of every game is under the catalogue, with the same name in every language, and no
 /// two games share a title, which names a game in the content.
 #[tokio::test]
 async fn every_game_has_its_page_under_the_catalogue() {
@@ -717,7 +792,8 @@ async fn every_game_has_its_page_under_the_catalogue() {
 }
 
 /// Every capture a game declares is served, as a WebP image of the size it declares, and so is
-/// its thumbnail, [`THUMBNAIL_WIDTH`] pixels wide. The captures stay light: the Worker holds them.
+/// its thumbnail, [`THUMBNAIL_WIDTH`] pixels wide. The captures stay light for the
+/// visitor and the repository.
 #[tokio::test]
 async fn every_capture_is_served_at_its_size() {
     let mut total = 0;
@@ -741,7 +817,7 @@ async fn every_capture_is_served_at_its_size() {
             total += body.len();
         }
     }
-    assert!(total < 1_500_000, "the captures weigh {total} bytes");
+    assert!(total < 6_000_000, "the captures weigh {total} bytes");
     let (status, _, _) = get("/images/inconnue.webp").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
@@ -790,10 +866,9 @@ async fn every_page_gives_its_addresses_and_sharing_card() {
         );
         assert_eq!(meta(&html, "og:url"), Some(canonical.as_str()), "{path}");
         assert_eq!(meta(&html, "og:locale"), Some(lang.locale()), "{path}");
-        let other = format!("{SITE}{}", switcher(&html));
-        for (hreflang, href) in [(lang.code(), &canonical), (lang.other().code(), &other)] {
+        for (hreflang, href) in switcher(&html) {
             let alternate =
-                format!("<link rel=\"alternate\" hreflang=\"{hreflang}\" href=\"{href}\">");
+                format!("<link rel=\"alternate\" hreflang=\"{hreflang}\" href=\"{SITE}{href}\">");
             assert!(html.contains(&alternate), "{path}: no {alternate}");
         }
         assert!(html.contains("hreflang=\"x-default\""), "{path}");
@@ -822,7 +897,7 @@ async fn every_page_gives_its_addresses_and_sharing_card() {
             "{path}: no feed"
         );
     }
-    for path in ["/nulle-part", "/fr/nulle-part"] {
+    for path in ["/nulle-part", "/fr/nulle-part", "/es/x", "/eu/x"] {
         let (_, _, html) = page(path).await;
         assert!(
             html.contains("<meta name=\"robots\" content=\"noindex\">"),
@@ -899,7 +974,7 @@ async fn the_page_of_a_game_shows_what_is_in_it() {
 }
 
 /// Every post has its own slug and names a game of the catalogue, if any; the newest post of a
-/// game names its version, so the site never shows an older version than its journal. The journal
+/// game, the articles aside, names its version, so the site never shows an older version than its journal. The journal
 /// holds an anchor for each post, and the system bar of every page leads to the latest one.
 #[tokio::test]
 async fn the_journal_and_the_system_bar_lead_to_the_posts() {
@@ -916,7 +991,10 @@ async fn the_journal_and_the_system_bar_lead_to_the_posts() {
     }
     let built = Versions::default();
     for game in GAMES {
-        let (Some(post), Some(version)) = (game.posts().next(), game.version(&built)) else {
+        let (Some(post), Some(version)) = (
+            game.posts().find(|post| post.article.is_none()),
+            game.version(&built),
+        ) else {
             continue;
         };
         let release: Vec<&str> = version.split('.').take(2).collect();
@@ -998,7 +1076,7 @@ async fn the_feeds_list_every_post() {
     }
 }
 
-/// The sitemap lists every page in every language, each with its address in the other one, and
+/// The sitemap lists every page in every language, each with its address in the others, and
 /// every address it lists answers; robots.txt names it.
 #[tokio::test]
 async fn the_sitemap_lists_every_page_and_robots_names_it() {
@@ -1031,4 +1109,106 @@ async fn the_sitemap_lists_every_page_and_robots_names_it() {
         robots.contains(&format!("Sitemap: {SITE}/sitemap.xml")),
         "{robots}"
     );
+}
+
+/// The files Cloudflare serves without the Worker carry the same security headers as the pages:
+/// `public/_headers` repeats those of `src/security.rs`, and changing one alone fails here.
+#[tokio::test]
+async fn the_files_and_the_pages_share_the_security_headers() {
+    let (_, page_headers, _) = page("/").await;
+    let mut names: Vec<header::HeaderName> = vec![
+        header::CONTENT_SECURITY_POLICY,
+        header::X_CONTENT_TYPE_OPTIONS,
+        header::REFERRER_POLICY,
+        header::STRICT_TRANSPORT_SECURITY,
+        header::X_FRAME_OPTIONS,
+    ];
+    names.push(header::HeaderName::from_static("permissions-policy"));
+    let file_headers = crate::assets::headers_of("/style.css");
+    for name in names {
+        let value = header_of(&page_headers, &name);
+        assert!(!value.is_empty(), "the pages lack {name}");
+        assert_eq!(header_of(&file_headers, &name), value, "{name}");
+    }
+}
+
+/// No address reads a file outside `public/`, nor the rules of the headers.
+#[tokio::test]
+async fn no_address_leaves_the_directory_of_the_files() {
+    for path in [
+        "/_headers",
+        "/../Cargo.toml",
+        "/images/../../README.md",
+        "/images",
+    ] {
+        let (status, _, _) = get(path).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+    }
+}
+
+/// The film of a game plays on its page, without sound and with its controls, over its first
+/// image; it answers the byte ranges Safari asks for, and stays light.
+#[tokio::test]
+async fn every_film_plays_on_the_page_of_its_game() {
+    for game in GAMES {
+        for lang in Lang::ALL {
+            let path = game.page().path(lang);
+            let (_, _, html) = page(path).await;
+            let films = values(&html, "<video", "src");
+            assert_eq!(films.len(), usize::from(game.film.is_some()), "{path}");
+        }
+        let Some(film) = &game.film else { continue };
+        let (_, _, poster) = get(&film.poster()).await;
+        assert_eq!(
+            webp_size(&poster),
+            (film.width, film.height),
+            "{}",
+            film.name
+        );
+        let (status, headers, whole) = get(&film.src()).await;
+        assert_eq!(status, StatusCode::OK, "{}", film.name);
+        assert_eq!(header_of(&headers, &header::CONTENT_TYPE), "video/mp4");
+        assert_eq!(header_of(&headers, &header::ACCEPT_RANGES), "bytes");
+        assert!(whole.len() < 3_000_000, "{} is heavy", film.name);
+        let request = Request::get(film.src())
+            .header(header::RANGE, "bytes=4-7")
+            .body(Body::empty())
+            .expect("should build the request");
+        let answer = router().oneshot(request).await.expect("should answer");
+        assert_eq!(answer.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(
+            header_of(answer.headers(), &header::CONTENT_RANGE),
+            format!("bytes 4-7/{}", whole.len())
+        );
+        let part = to_bytes(answer.into_body(), 100).await.expect("a part");
+        assert_eq!(&part[..], b"ftyp", "{}: not an MP4", film.name);
+    }
+}
+
+/// An article shows its title, every paragraph and its captures, leads to its game, and the
+/// journal leads to it.
+#[tokio::test]
+async fn every_article_has_its_page() {
+    let escape = |text: &str| text.replace('\'', "&#39;");
+    for post in POSTS {
+        let Some(article) = &post.article else {
+            continue;
+        };
+        for lang in Lang::ALL {
+            let path = article.path.get(lang);
+            let (_, _, html) = page(path).await;
+            for section in article.sections {
+                for paragraph in section.paragraphs {
+                    let text = format!("<p>{}</p>", escape(paragraph.get(lang)));
+                    assert!(html.contains(&text), "{path}: no {text}");
+                }
+                if let Some(name) = section.capture {
+                    let image = format!("<img src=\"/images/{name}.webp\"");
+                    assert!(html.contains(&image), "{path}: no {image}");
+                }
+            }
+            let (_, _, journal) = page(Page::Journal.path(lang)).await;
+            assert!(journal.contains(&format!("href=\"{path}\"")), "{path}");
+        }
+    }
 }

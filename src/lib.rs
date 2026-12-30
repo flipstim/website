@@ -6,17 +6,24 @@
 //!
 //! The same router serves two targets: the local binary (`src/main.rs`) and the Cloudflare
 //! Worker, compiled to WebAssembly (entry point `fetch` in `src/worker.rs`). Every page is written
-//! by the server; the one script of the site, `web/console.js`, only adds the shortcut and the
+//! by the server; the one script of the site, `public/console.js`, only adds the shortcut and the
 //! filter of the console.
 //!
-//! The site speaks English at its root and French under `/fr/` (see [`i18n`]).
+//! The site speaks English at its root, French under `/fr/`, Spanish under `/es/` and Basque under
+//! `/eu/` (see [`i18n`]).
 //!
-//! The Worker reads the version of each game from GitHub before it routes a request (see
-//! [`releases`]) and gives it to the router; the local server shows the versions of the build.
+//! The Worker gives the router the version of each game that GitHub told it last (see [`releases`])
+//! and never keeps a page waiting for GitHub; the local server shows the versions of the build.
+//!
+//! The files the pages load are in `public/`: Cloudflare serves them, without the Worker and outside
+//! its WebAssembly module, and the local server reads them from the disk (see `src/assets.rs`).
+mod articles;
+#[cfg(not(target_arch = "wasm32"))]
 mod assets;
 mod content;
 mod i18n;
 mod pages;
+mod range;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod releases;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -71,12 +78,19 @@ pub fn router() -> Router {
     router_with(Versions::default())
 }
 
-/// The routes of the site: every page in every language, the files they load, and a page for any
-/// other address. The pages show the games at `versions`, or at the version the build knows for a
+/// The routes of the site: every page in every language, and a page for any other address. The local
+/// server also answers the files of `public/` there, as Cloudflare does before the Worker runs. The pages show the games at `versions`, or at the version the build knows for a
 /// game `versions` lacks.
 pub(crate) fn router_with(versions: Versions) -> Router {
     let mut router = Router::new();
     for lang in Lang::ALL {
+        // The home page of a language is `/fr/`: `/fr` leads there instead of to a 404.
+        if let Some(bare) = lang.prefix().and_then(|prefix| prefix.strip_suffix('/')) {
+            router = router.route(
+                bare,
+                get(move || async move { Redirect::permanent(Page::Home.path(lang)) }),
+            );
+        }
         router = router.route(
             lang.feed_path(),
             get(move || async move { pages::feed(lang) }),
@@ -91,11 +105,6 @@ pub(crate) fn router_with(versions: Versions) -> Router {
         }
     }
     router
-        // The French home page is `/fr/`: `/fr` leads there instead of to a 404.
-        .route(
-            "/fr",
-            get(|| async { Redirect::permanent(Page::Home.path(Lang::Fr)) }),
-        )
         // The press page is gone: its press kit is a section of the studio page.
         .route(
             "/press",
@@ -107,15 +116,6 @@ pub(crate) fn router_with(versions: Versions) -> Router {
         )
         .route("/sitemap.xml", get(pages::sitemap))
         .route("/robots.txt", get(pages::robots))
-        .route("/style.css", get(assets::style))
-        .route("/console.js", get(assets::console_script))
-        .route("/logo.svg", get(assets::logo))
-        .route("/logo.png", get(assets::logo_png))
-        .route("/og.png", get(assets::card))
-        .route("/images/{file}", get(assets::image))
-        .route("/favicon.svg", get(assets::favicon))
-        .route("/apple-touch-icon.png", get(assets::apple_touch_icon))
-        .route("/fonts/{file}", get(assets::font))
         .fallback(pages::not_found)
         .layer(axum::middleware::map_response(security::security_headers))
         .with_state(Arc::new(versions))
