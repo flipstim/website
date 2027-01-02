@@ -311,3 +311,9 @@ h2{margin:0;font-weight:800;font-size:56px;line-height:1;letter-spacing:.02em;te
   .defilement-piste{padding-block:5px;font-size:12px}
   .bande .rayures{flex-basis:48px}
 }
+
+/* Les plus petits écrans : la navigation en basque, la plus longue, tient sur sa ligne. */
+@media (max-width:350px){
+  .nav a{font-size:11px;letter-spacing:0}
+  .nav .raccourci{padding-inline:8px}
+}

@@ -100,11 +100,6 @@ pub(crate) const DESTINATIONS: &[Destination] = &[
 #[derive(Clone, Copy)]
 pub(crate) enum Stage {
     /// The studio is making it: it cannot be played yet.
-    #[expect(
-        dead_code,
-        reason = "every game of the catalogue can be played today; the next one announced will \
-                  be in the works"
-    )]
     InTheWorks,
     /// It can be played on its own site at `url` (`https://last-cabin.flipstim.xyz/`). Its
     /// version is the latest release of the GitHub repository `repo` (`flipstim/last-cabin`),
@@ -1212,6 +1207,326 @@ pub(crate) const GAMES: &[Game] = &[
                     fr: "Écran titre",
                     es: "Pantalla de título",
                     eu: "Izenburu-pantaila",
+                },
+            },
+        ],
+    },
+    Game {
+        title: "Postkart",
+        path: Tr {
+            en: "/games/postkart",
+            fr: "/fr/jeux/postkart",
+            es: "/es/juegos/postkart",
+            eu: "/eu/jokoak/postkart",
+        },
+        genre: Some(Tr {
+            en: "3D kart racing · browser",
+            fr: "Course de karts 3D · navigateur",
+            es: "Carreras de karts en 3D · navegador",
+            eu: "Kart-lasterketak 3Dn · nabigatzailea",
+        }),
+        // Its site is not online yet. Once it is, it becomes `Stage::Playable`, with the
+        // repository `flipstim/postkart`.
+        stage: Stage::InTheWorks,
+        pitch: Some(Tr {
+            en: "Every race is a postcard from the South-West of France: tip into the \
+                 reflection of Bordeaux, surf down the Dune of Pilat and take off from the \
+                 Pic du Midi, against seven other drivers.",
+            fr: "Chaque course est une carte postale du Sud-Ouest : basculez dans le reflet \
+                 de Bordeaux, surfez sur la dune du Pilat et décollez du Pic du Midi, face à \
+                 sept autres pilotes.",
+            es: "Cada carrera es una postal del suroeste de Francia: salta al reflejo de \
+                 Burdeos, surfea la duna de Pilat y despega desde el Pic du Midi, contra \
+                 otros siete pilotos.",
+            eu: "Lasterketa bakoitza Frantziako hego-mendebaldeko postal bat da: murgildu \
+                 Bordeleko islan, egin surf Pilateko dunan eta hartu hegan Pic du Miditik, \
+                 beste zazpi pilotuen aurka.",
+        }),
+        features: &[
+            Tr {
+                en: "Eight races, from the water mirror of Bordeaux to Espelette, each with \
+                     its own shortcut",
+                fr: "Huit courses, du miroir d'eau de Bordeaux à Espelette, chacune avec son \
+                     raccourci",
+                es: "Ocho carreras, del espejo de agua de Burdeos a Espelette, cada una con \
+                     su atajo",
+                eu: "Zortzi lasterketa, Bordeleko ur-ispilutik Ezpeletaraino, bakoitza bere \
+                     lasterbidearekin",
+            },
+            Tr {
+                en: "Races that change as you drive: the tide rises at Hossegor, cows run \
+                     loose in Bayonne, a train cuts across the Landes forest",
+                fr: "Des circuits qui changent en pleine course : la marée monte à Hossegor, \
+                     les vaches sont lâchées à Bayonne, un train coupe la forêt des Landes",
+                es: "Circuitos que cambian en plena carrera: la marea sube en Hossegor, \
+                     sueltan las vacas en Bayona, un tren cruza el bosque de las Landas",
+                eu: "Lasterketan bertan aldatzen diren zirkuituak: itsasoa igotzen da \
+                     Hossegorren, behiak askatzen dituzte Baionan, tren batek Landetako basoa \
+                     zeharkatzen du",
+            },
+            Tr {
+                en: "Eight drivers, each with their own power and home race, all on the track \
+                     together",
+                fr: "Huit pilotes, chacun avec son pouvoir et sa course, tous ensemble sur la \
+                     piste",
+                es: "Ocho pilotos, cada uno con su poder y su carrera, todos juntos en la \
+                     pista",
+                eu: "Zortzi pilotu, bakoitza bere botere eta lasterketarekin, denak batera \
+                     pistan",
+            },
+            Tr {
+                en: "Single races or two cups of four races",
+                fr: "Des courses seules ou deux coupes de quatre courses",
+                es: "Carreras sueltas o dos copas de cuatro carreras",
+                eu: "Lasterketa solteak edo lau lasterketako bi kopa",
+            },
+            Tr {
+                en: "Three speeds: Éco, Prioritaire and Express",
+                fr: "Trois vitesses : Éco, Prioritaire et Express",
+                es: "Tres velocidades: Éco, Prioritaire y Express",
+                eu: "Hiru abiadura: Éco, Prioritaire eta Express",
+            },
+            Tr {
+                en: "Keyboard or touch screen",
+                fr: "Clavier ou écran tactile",
+                es: "Teclado o pantalla táctil",
+                eu: "Teklatua edo ukipen-pantaila",
+            },
+            Tr {
+                en: "In French",
+                fr: "En français",
+                es: "En francés",
+                eu: "Frantsesez",
+            },
+        ],
+        controls: &[
+            Control {
+                keys: Tr {
+                    en: "← →",
+                    fr: "← →",
+                    es: "← →",
+                    eu: "← →",
+                },
+                action: Tr {
+                    en: "steer",
+                    fr: "tourner",
+                    es: "girar",
+                    eu: "biratu",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "↑",
+                    fr: "↑",
+                    es: "↑",
+                    eu: "↑",
+                },
+                action: Tr {
+                    en: "accelerate",
+                    fr: "accélérer",
+                    es: "acelerar",
+                    eu: "azeleratu",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "↓",
+                    fr: "↓",
+                    es: "↓",
+                    eu: "↓",
+                },
+                action: Tr {
+                    en: "brake, then reverse",
+                    fr: "freiner, puis reculer",
+                    es: "frenar y luego ir marcha atrás",
+                    eu: "balaztatu, gero atzera egin",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "Space",
+                    fr: "Espace",
+                    es: "Espacio",
+                    eu: "Zuriunea",
+                },
+                action: Tr {
+                    en: "drift: hold, then release; in the air, a trick",
+                    fr: "déraper : maintenir, puis relâcher ; en l'air, une figure",
+                    es: "derrapar: mantener y soltar; en el aire, un truco",
+                    eu: "irristatu: eutsi eta askatu; airean, trikimailu bat",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "F",
+                    fr: "F",
+                    es: "F",
+                    eu: "F",
+                },
+                action: Tr {
+                    en: "the move of the race: reflection, surf, wing…",
+                    fr: "le geste du circuit : reflet, surf, aile…",
+                    es: "el gesto del circuito: reflejo, surf, ala…",
+                    eu: "zirkuituaren keinua: isla, surfa, hegala…",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "E",
+                    fr: "E",
+                    es: "E",
+                    eu: "E",
+                },
+                action: Tr {
+                    en: "use the item",
+                    fr: "utiliser l'objet",
+                    es: "usar el objeto",
+                    eu: "objektua erabili",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "R",
+                    fr: "R",
+                    es: "R",
+                    eu: "R",
+                },
+                action: Tr {
+                    en: "power of the driver",
+                    fr: "pouvoir du pilote",
+                    es: "poder del piloto",
+                    eu: "pilotuaren boterea",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "P or Esc",
+                    fr: "P ou Échap",
+                    es: "P o Esc",
+                    eu: "P edo Esc",
+                },
+                action: Tr {
+                    en: "pause",
+                    fr: "pause",
+                    es: "pausa",
+                    eu: "pausa",
+                },
+            },
+            Control {
+                keys: Tr {
+                    en: "M",
+                    fr: "M",
+                    es: "M",
+                    eu: "M",
+                },
+                action: Tr {
+                    en: "sound",
+                    fr: "son",
+                    es: "sonido",
+                    eu: "soinua",
+                },
+            },
+        ],
+        film: Some(Film {
+            name: "postkart-film",
+            width: 1280,
+            height: 720,
+            alt: Tr {
+                en: "Merlot's barrel kart crosses Place de la Bourse in Bordeaux at dusk, \
+                     dodges a shooting star and comes back to daylight.",
+                fr: "Le kart en barrique de Merlot traverse la place de la Bourse à Bordeaux \
+                     au crépuscule, évite une étoile filante et revient au jour.",
+                es: "El kart de Merlot, hecho con una barrica, cruza la plaza de la Bolsa de \
+                     Burdeos al anochecer, esquiva una estrella fugaz y vuelve a la luz del \
+                     día.",
+                eu: "Merloten upelezko kartak Bordeleko Burtsa plaza zeharkatzen du \
+                     ilunabarrean, izar iheskor bat saihestu eta egunaren argira itzultzen \
+                     da.",
+            },
+        }),
+        captures: &[
+            Capture {
+                name: "postkart-bordeaux",
+                width: 1280,
+                height: 720,
+                alt: Tr {
+                    en: "Merlot drives his barrel kart across Place de la Bourse in Bordeaux, \
+                         lit up at dusk, behind three other karts.",
+                    fr: "Merlot, dans son kart en barrique, traverse la place de la Bourse à \
+                         Bordeaux, illuminée au crépuscule, derrière trois autres karts.",
+                    es: "Merlot, en su kart hecho con una barrica, cruza la plaza de la Bolsa \
+                         de Burdeos, iluminada al anochecer, detrás de otros tres karts.",
+                    eu: "Merlotek, upelez egindako kartean, Bordeleko Burtsa plaza \
+                         zeharkatzen du, ilunabarrean argiztatuta, beste hiru karten atzetik.",
+                },
+                caption: Tr {
+                    en: "Bordeaux, in the reflection",
+                    fr: "Bordeaux, dans le reflet",
+                    es: "Burdeos, en el reflejo",
+                    eu: "Bordele, islaren barruan",
+                },
+            },
+            Capture {
+                name: "postkart-bayonne",
+                width: 1280,
+                height: 720,
+                alt: Tr {
+                    en: "Two karts race at night between half-timbered houses, under garlands \
+                         and fairy lights.",
+                    fr: "Deux karts foncent de nuit entre des maisons à colombages, sous les \
+                         fanions et les guirlandes.",
+                    es: "Dos karts corren de noche entre casas con entramado de madera, bajo \
+                         banderines y guirnaldas de luces.",
+                    eu: "Bi kart gauez lasterka, egurrezko bilbadura duten etxeen artean, \
+                         banderatxoen eta argi-girlanden azpian.",
+                },
+                caption: Tr {
+                    en: "The Fêtes de Bayonne",
+                    fr: "Les Fêtes de Bayonne",
+                    es: "Las Fiestas de Bayona",
+                    eu: "Baionako Bestak",
+                },
+            },
+            Capture {
+                name: "postkart-pilat",
+                width: 1280,
+                height: 720,
+                alt: Tr {
+                    en: "Maylis speeds along the beach at the foot of the dune, side by side \
+                         with five karts.",
+                    fr: "Maylis file sur la plage au pied de la dune, au coude-à-coude avec \
+                         cinq karts.",
+                    es: "Maylis corre por la playa al pie de la duna, codo con codo con cinco \
+                         karts.",
+                    eu: "Maylis hondartzan zehar doa, dunaren oinean, beste bost kartekin \
+                         lehian.",
+                },
+                caption: Tr {
+                    en: "The Dune of Pilat",
+                    fr: "La dune du Pilat",
+                    es: "La duna de Pilat",
+                    eu: "Pilateko duna",
+                },
+            },
+            Capture {
+                name: "postkart-pic",
+                width: 1280,
+                height: 720,
+                alt: Tr {
+                    en: "Stella's kart glides under a pink wing above the firs and the clouds \
+                         of the Pyrenees.",
+                    fr: "Le kart de Stella plane sous une aile rose, au-dessus des sapins et \
+                         des nuages des Pyrénées.",
+                    es: "El kart de Stella planea bajo un ala rosa, sobre los abetos y las \
+                         nubes de los Pirineos.",
+                    eu: "Stellaren kartak hegal arrosa baten azpian planeatzen du, \
+                         Pirinioetako izeien eta hodeien gainetik.",
+                },
+                caption: Tr {
+                    en: "Pic du Midi",
+                    fr: "Pic du Midi",
+                    es: "Pic du Midi",
+                    eu: "Pic du Midi",
                 },
             },
         ],
