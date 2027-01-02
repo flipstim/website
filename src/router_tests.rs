@@ -22,6 +22,7 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/games/last-cabin", "en", "Last Cabin"),
     ("/games/txapela", "en", "Txapela"),
     ("/games/tuckline", "en", "Tuckline"),
+    ("/games/postkart", "en", "Postkart"),
     (
         "/journal/how-last-cabin-was-made",
         "en",
@@ -34,6 +35,7 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/fr/jeux/last-cabin", "fr", "Last Cabin"),
     ("/fr/jeux/txapela", "fr", "Txapela"),
     ("/fr/jeux/tuckline", "fr", "Tuckline"),
+    ("/fr/jeux/postkart", "fr", "Postkart"),
     (
         "/fr/journal/comment-last-cabin-a-ete-fait",
         "fr",
@@ -46,6 +48,7 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/es/juegos/last-cabin", "es", "Last Cabin"),
     ("/es/juegos/txapela", "es", "Txapela"),
     ("/es/juegos/tuckline", "es", "Tuckline"),
+    ("/es/juegos/postkart", "es", "Postkart"),
     (
         "/es/diario/como-se-hizo-last-cabin",
         "es",
@@ -58,6 +61,7 @@ const PAGES: &[(&str, &str, &str)] = &[
     ("/eu/jokoak/last-cabin", "eu", "Last Cabin"),
     ("/eu/jokoak/txapela", "eu", "Txapela"),
     ("/eu/jokoak/tuckline", "eu", "Tuckline"),
+    ("/eu/jokoak/postkart", "eu", "Postkart"),
     (
         "/eu/egunkaria/nola-egin-zen-last-cabin",
         "eu",
